@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>EMT Study Partner - NREMT BLS Prep</title>
+<style>
+:root{
+  --bg:#f4f6f8; --card:#ffffff; --text:#1a2330; --muted:#5b6b7f;
+  --accent:#1f6feb; --accent-soft:#e3edfb; --good:#1a7f4b; --bad:#c0392b;
+  --warn:#b97b0e; --border:#dde4ec; --chip:#eef2f6; --shadow:0 1px 3px rgba(20,40,70,.08);
+}
+html[data-theme="dark"]{
+  --bg:#10151c; --card:#1a222e; --text:#e8eef5; --muted:#93a3b8;
+  --accent:#5b9bff; --accent-soft:#1e2c42; --good:#4cc48a; --bad:#ff7a6b;
+  --warn:#e5b054; --border:#2c3949; --chip:#232f3f; --shadow:0 1px 3px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+body{
+  margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:var(--bg); color:var(--text); font-size:17px; line-height:1.5;
+}
+header{
+  position:sticky; top:0; z-index:20; background:var(--card); border-bottom:1px solid var(--border);
+  padding:10px 14px; display:flex; align-items:center; justify-content:space-between; gap:8px;
+}
+header h1{font-size:17px; margin:0; font-weight:700; letter-spacing:.2px;}
+#themeBtn{border:1px solid var(--border); background:var(--chip); color:var(--text); border-radius:10px;
+  min-width:44px; min-height:44px; font-size:20px; cursor:pointer;}
+nav{
+  position:sticky; top:65px; z-index:19; background:var(--card); border-bottom:1px solid var(--border);
+  display:flex; overflow-x:auto; gap:4px; padding:6px 8px; scrollbar-width:none;
+}
+nav::-webkit-scrollbar{display:none;}
+nav button{
+  border:none; background:transparent; color:var(--muted); font-size:14px; font-weight:600;
+  padding:10px 14px; min-height:44px; border-radius:10px; cursor:pointer; white-space:nowrap;
+}
+nav button.active{background:var(--accent-soft); color:var(--accent);}
+main{max-width:760px; margin:0 auto; padding:14px 14px 90px;}
+.card{background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px;
+  margin-bottom:14px; box-shadow:var(--shadow);}
+.card h2{margin:0 0 8px; font-size:19px;}
+.card h3{margin:14px 0 6px; font-size:16px;}
+.muted{color:var(--muted); font-size:14px;}
+.btn{
+  display:inline-block; border:none; border-radius:12px; background:var(--accent); color:#fff;
+  font-size:16px; font-weight:600; padding:13px 18px; min-height:48px; cursor:pointer; margin:4px 4px 4px 0;
+}
+.btn.secondary{background:var(--chip); color:var(--text); border:1px solid var(--border);}
+.btn.danger{background:var(--bad);}
+.btn:disabled{opacity:.5; cursor:default;}
+.btn.block{display:block; width:100%; text-align:center;}
+textarea,input[type=text]{
+  width:100%; border:1px solid var(--border); border-radius:12px; background:var(--bg); color:var(--text);
+  font-size:16px; padding:12px; font-family:inherit; resize:vertical;
+}
+textarea:focus,input:focus{outline:2px solid var(--accent); outline-offset:-1px;}
+.log-entry{border-left:3px solid var(--accent); background:var(--chip); border-radius:0 10px 10px 0;
+  padding:10px 12px; margin:8px 0; font-size:15px;}
+.log-entry .you{color:var(--muted); font-size:13px; margin-bottom:2px;}
+.chip{display:inline-block; background:var(--chip); border:1px solid var(--border); border-radius:20px;
+  padding:6px 12px; margin:3px 3px 3px 0; font-size:14px; cursor:pointer; min-height:36px;}
+.chip.on{background:var(--accent-soft); border-color:var(--accent); color:var(--accent); font-weight:600;}
+.score-big{font-size:34px; font-weight:800;}
+.good{color:var(--good);} .bad{color:var(--bad);} .warn{color:var(--warn);}
+.crit{background:color-mix(in srgb,var(--bad) 12%,var(--card)); border:1px solid var(--bad);
+  border-radius:10px; padding:10px 12px; margin:8px 0; font-size:15px;}
+.pass{background:color-mix(in srgb,var(--good) 12%,var(--card)); border:1px solid var(--good);
+  border-radius:10px; padding:10px 12px; margin:8px 0; font-size:15px;}
+table.grade{width:100%; border-collapse:collapse; font-size:15px;}
+table.grade td,table.grade th{padding:8px 6px; border-bottom:1px solid var(--border); text-align:left; vertical-align:top;}
+table.grade td:last-child{text-align:right; white-space:nowrap;}
+.missed-list{margin:6px 0; padding-left:20px; font-size:15px;}
+.check-item{display:flex; align-items:flex-start; gap:10px; padding:10px 8px; border-bottom:1px solid var(--border);
+  cursor:pointer; min-height:48px; font-size:15px;}
+.check-item .box{flex:0 0 26px; height:26px; margin-top:2px; border:2px solid var(--muted); border-radius:7px;
+  display:flex; align-items:center; justify-content:center; font-size:17px; color:#fff;}
+.check-item.done .box{background:var(--good); border-color:var(--good);}
+.check-item.done .lbl{text-decoration:line-through; color:var(--muted);}
+.check-item .critflag{color:var(--bad); font-weight:700; font-size:12px; display:block;}
+.bar{height:10px; border-radius:5px; background:var(--chip); overflow:hidden; margin:4px 0 10px;}
+.bar>div{height:100%; border-radius:5px; background:var(--accent);}
+.bar>div.weak{background:var(--bad);}
+details{border:1px solid var(--border); border-radius:12px; margin:8px 0; background:var(--card);}
+summary{padding:13px 14px; font-weight:600; cursor:pointer; min-height:44px; list-style:none;}
+summary::-webkit-details-marker{display:none;}
+summary::after{content:"+"; float:right; color:var(--muted); font-weight:400;}
+details[open] summary::after{content:"-";}
+details .inner{padding:0 14px 14px; font-size:15px;}
+details .inner table{width:100%; border-collapse:collapse; font-size:14px;}
+details .inner td, details .inner th{padding:6px 4px; border-bottom:1px solid var(--border); text-align:left;}
+.flashcard{perspective:800px; cursor:pointer; margin:10px 0;}
+.flashcard .fc-inner{position:relative; width:100%; min-height:190px; transition:transform .35s; transform-style:preserve-3d;}
+.flashcard.flipped .fc-inner{transform:rotateY(180deg);}
+.fc-face{position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden;
+  border:1px solid var(--border); border-radius:16px; background:var(--card); display:flex; flex-direction:column;
+  align-items:center; justify-content:center; padding:22px; text-align:center; box-shadow:var(--shadow);}
+.fc-face.front{font-size:20px; font-weight:700;}
+.fc-face.back{transform:rotateY(180deg); font-size:16px; font-weight:400;}
+.fc-topic{font-size:12px; color:var(--accent); font-weight:600; text-transform:uppercase; letter-spacing:.5px; margin-bottom:8px;}
+.q-option{display:block; width:100%; text-align:left; border:1px solid var(--border); background:var(--card);
+  color:var(--text); border-radius:12px; padding:13px 14px; margin:8px 0; font-size:16px; cursor:pointer; min-height:48px;}
+.q-option.correct{border-color:var(--good); background:color-mix(in srgb,var(--good) 14%,var(--card));}
+.q-option.wrong{border-color:var(--bad); background:color-mix(in srgb,var(--bad) 14%,var(--card));}
+.q-option:disabled{cursor:default;}
+.explain{border-radius:10px; padding:10px 12px; margin:8px 0; font-size:15px; background:var(--chip); border-left:3px solid var(--accent);}
+.pill{display:inline-block; border-radius:20px; padding:2px 10px; font-size:12px; font-weight:700;}
+.pill.ok{background:color-mix(in srgb,var(--good) 18%,var(--card)); color:var(--good);}
+.pill.no{background:color-mix(in srgb,var(--bad) 18%,var(--card)); color:var(--bad);}
+footer{max-width:760px; margin:0 auto; padding:0 14px 30px; color:var(--muted); font-size:12.5px; line-height:1.5;}
+.scenario-pick{display:flex; flex-wrap:wrap; gap:8px; margin:8px 0;}
+.hist-row{display:flex; justify-content:space-between; gap:8px; padding:9px 2px; border-bottom:1px solid var(--border); font-size:14px;}
+.spark{display:flex; align-items:flex-end; gap:3px; height:56px; margin:6px 0 2px;}
+.spark>div{flex:1; background:var(--accent); border-radius:3px 3px 0 0; min-height:3px; opacity:.85;}
+@media (min-width:640px){ body{font-size:17px;} main{padding-top:20px;} }
+</style>
+</head>
+<body>
+<header>
+  <h1>EMT Study Partner <span class="muted" style="font-weight:400">BLS / NREMT</span></h1>
+  <button id="themeBtn" title="Toggle dark mode" aria-label="Toggle dark mode">&#9790;</button>
+</header>
+<nav id="nav"></nav>
+<main id="app"></main>
+<footer>
+  <p><b>Training tool only.</b> Content follows NREMT BLS skill-sheet structure and national EMT scope. EMS protocols, medication rules, and exam sheets vary by state and local medical direction and change over time. Always confirm against the current official NREMT skill sheets and your own course/medical director. Not for use on real patients.</p>
+  <p>Your scores and progress are saved only in this browser on this device (localStorage). Clearing browser data erases them.</p>
+</footer>
+<script>
+"use strict";
+/* ============================================================
+   CONTENT FILE - EVERYTHING BELOW THIS LINE IS EDITABLE DATA
+   To add your own questions, scenarios or cards, copy an
+   existing entry, paste it, and change the text. Save the file
+   and reload the page. All content lives in this one section.
+   ============================================================ */
+const CONTENT = {
+  /* ---------- QUICK REFERENCE ---------- */
+  reference: [
+    {title:"SAMPLE history", body:"<b>S</b>igns &amp; symptoms - what the patient feels and what you see<br><b>A</b>llergies - medications, food, environment<br><b>M</b>edications - prescription, OTC, herbal; what, when last taken<br><b>P</b>ast medical history - illnesses, surgeries, hospitalizations<br><b>L</b>ast oral intake - what and when they last ate or drank<br><b>E</b>vents leading up - what was happening before this started"},
+    {title:"OPQRST (pain / chief complaint)", body:"<b>O</b>nset - what were you doing when it started? Sudden or gradual?<br><b>P</b>rovocation / palliation - what makes it better or worse?<br><b>Q</b>uality - sharp, dull, crushing, burning, tearing?<br><b>R</b>egion / radiation - where is it? Does it move anywhere?<br><b>S</b>everity - 0 to 10 scale<br><b>T</b>ime - how long has it been going on? Constant or comes and goes?"},
+    {title:"AVPU (level of consciousness)", body:"<b>A</b>lert - awake, oriented to person, place, time, event<br><b>V</b>erbal - responds only when you speak to them<br><b>P</b>ainful - responds only to a painful stimulus<br><b>U</b>nresponsive - no response to anything<br><br>Anything below Alert means a decreased level of consciousness. Report the stimulus and the response."},
+    {title:"Normal vital signs (resting adult)", body:"<table><tr><th>Sign</th><th>Adult</th><th>Child (1-8 yr)</th><th>Infant</th></tr><tr><td>Heart rate</td><td>60-100</td><td>70-150</td><td>100-160</td></tr><tr><td>Respirations</td><td>12-20</td><td>15-30</td><td>25-50</td></tr><tr><td>Systolic BP</td><td>90-140 mmHg</td><td>~90 + (2 x age)</td><td>&gt;70</td></tr><tr><td>SpO2</td><td colspan='3'>94-99% on room air (give O2 below 94%, or per protocol)</td></tr><tr><td>Blood glucose</td><td colspan='3'>Roughly 70-140 mg/dL (treat per protocol)</td></tr></table>"},
+    {title:"CPR quick numbers (AHA)", body:"Adult compressions: rate 100-120/min, depth 2-2.4 in (5-6 cm), full recoil.<br>Ratio 30:2 (single or two rescuer, adult).<br>Child depth: about 2 in (5 cm). Infant depth: about 1.5 in (4 cm).<br>Pulse check: no more than 10 seconds.<br>Minimize interruptions; switch compressors about every 2 minutes."},
+    {title:"Vital-sign red flags", body:"Adult HR &gt;100 at rest or &lt;50 with symptoms<br>RR &lt;8 or &gt;24, or labored<br>SpO2 &lt;94%<br>Systolic BP &lt;90<br>Altered mental status of any kind<br>Cool, pale, moist (diaphoretic) skin - think shock or cardiac until proven otherwise"}
+  ],
+
+  /* ---------- MEDICATIONS IN EMT (BLS) SCOPE ----------
+     Exactly what an EMT may carry or assist with VARIES BY STATE
+     AND LOCAL PROTOCOL. Confirm with your course and medical director. */
+  meds: [
+    {name:"Oxygen", use:"Hypoxia, respiratory distress, shock, chest pain (if SpO2 low or in distress).", note:"No true contraindication in the field when indicated. Nasal cannula 1-6 L/min, non-rebreather 10-15 L/min, BVM for inadequate breathing."},
+    {name:"Aspirin", use:"Suspected heart attack (chest pain of cardiac origin).", note:"Usually 162-325 mg chewed. Per protocol/medical direction. Ask about aspirin allergy and active bleeding first."},
+    {name:"Epinephrine auto-injector (assist)", use:"Anaphylaxis (allergic reaction with airway/breathing involvement or shock).", note:"Patient's own prescribed injector. Adult 0.3 mg, child 0.15 mg, into the lateral thigh. May repeat per protocol."},
+    {name:"Albuterol inhaler (assist)", use:"Wheezing / bronchospasm (asthma, reactive airway).", note:"Patient's own prescribed inhaler, with a spacer if available. Check it is theirs and not expired."},
+    {name:"Nitroglycerin (assist)", use:"Chest pain in a patient with their own prescribed nitro.", note:"Contraindications: systolic BP under ~100, recent ED drugs (Viagra/Cialis etc.), or head injury. One dose under the tongue, reassess BP. Per protocol."},
+    {name:"Oral glucose", use:"Suspected low blood sugar (hypoglycemia) in an AWAKE patient who can swallow and follow commands.", note:"Never give anything by mouth to a patient who cannot protect their own airway."},
+    {name:"Naloxone (Narcan)", use:"Suspected opioid overdose with respiratory depression.", note:"Ventilate first with BVM - naloxone is not a substitute for breathing for the patient. Intranasal or IM per protocol."},
+    {name:"Activated charcoal", use:"Selected poisonings/overdoses, ONLY on direct order of medical direction or poison control.", note:"Contraindicated in altered mental status or caustic/hydrocarbon ingestion."}
+  ],
+
+  /* ---------- FLASHCARDS (front = term, back = answer) ---------- */
+  flashcards: [
+    {topic:"Assessment", front:"SAMPLE", back:"Signs/symptoms, Allergies, Medications, Past medical history, Last oral intake, Events leading up"},
+    {topic:"Assessment", front:"OPQRST", back:"Onset, Provocation/palliation, Quality, Region/radiation, Severity, Time"},
+    {topic:"Assessment", front:"AVPU", back:"Alert, responds to Verbal, responds to Painful, Unresponsive"},
+    {topic:"Assessment", front:"DCAP-BTLS", back:"Deformities, Contusions, Abrasions, Punctures/penetrations, Burns, Tenderness, Lacerations, Swelling"},
+    {topic:"Assessment", front:"Baseline vital signs include", back:"BP, pulse, respirations, skin color/temp/condition, pupils, SpO2"},
+    {topic:"Airway", front:"OPA (oral airway) - who gets one?", back:"Unresponsive patient WITHOUT a gag reflex. If they gag, remove it and use an NPA or manual positioning."},
+    {topic:"Airway", front:"NPA (nasal airway) - main caution", back:"Avoid with suspected midface/nasal trauma or significant nose bleed. Better tolerated with a gag reflex than an OPA."},
+    {topic:"Airway", front:"Recovery position", back:"On the side, for unresponsive patients who ARE breathing adequately and have no suspected spinal injury. Keeps airway clear of vomit."},
+    {topic:"Airway", front:"Jaw thrust", back:"Airway maneuver for suspected spinal injury - open the airway without tilting the neck."},
+    {topic:"Breathing", front:"Non-rebreather flow rate", back:"10-15 L/min so the reservoir bag stays inflated. Delivers roughly up to 90% oxygen."},
+    {topic:"Breathing", front:"BVM ventilation rate, adult with a pulse", back:"1 breath every 6 seconds (about 10/min), just enough to see chest rise, over 1 second each."},
+    {topic:"Breathing", front:"Signs of INADEQUATE breathing", back:"Rate under 8 or very fast with poor depth, accessory muscle use, absent/decreased lung sounds, cyanosis, altered mental status. Treat with BVM."},
+    {topic:"Cardiac", front:"Adult CPR rate and depth", back:"100-120 compressions/min, 2-2.4 inches deep, allow full recoil."},
+    {topic:"Cardiac", front:"Adult compression-to-breath ratio", back:"30:2"},
+    {topic:"Cardiac", front:"AED on a child under 8 / under 55 lb (25 kg)", back:"Use pediatric pads/attenuator if available; if not, adult pads are acceptable - do not delay."},
+    {topic:"Cardiac", front:"Aspirin dose for suspected heart attack", back:"162-325 mg chewed, per protocol, if no allergy or active bleeding."},
+    {topic:"Cardiac", front:"Nitroglycerin - the 3 big contraindications", back:"Systolic BP under ~100, recent erectile-dysfunction drugs, suspected head injury. Also: must be the patient's own prescription."},
+    {topic:"Medical", front:"Epinephrine auto-injector: dose and site", back:"Adult 0.3 mg, child 0.15 mg, IM into the lateral thigh (mid-outer thigh). Can go through clothing in an emergency."},
+    {topic:"Medical", front:"Oral glucose - who can get it?", back:"Only an AWAKE patient with suspected hypoglycemia who can swallow and control their own airway."},
+    {topic:"Medical", front:"FAST stroke exam", back:"Face (droop), Arms (drift), Speech (slurred), Time (last known well - call it in, rapid transport)."},
+    {topic:"Medical", front:"Seizure care - the 3 rules", back:"Protect from injury, do NOT restrain, nothing in the mouth. Afterward: airway, recovery position, check for injury."},
+    {topic:"Medical", front:"Naloxone rule of thumb", back:"Ventilate with BVM first. Naloxone reverses opioids but the patient still needs to be breathed for until it works."},
+    {topic:"Trauma", front:"First treatment for severe extremity bleeding", back:"Direct pressure. If bleeding is not controlled or is life-threatening, apply a tourniquet early - do not delay."},
+    {topic:"Trauma", front:"Tourniquet placement", back:"About 2-3 inches above the wound, never over a joint. Tighten until bleeding stops. Write down the time. Do not cover or loosen it."},
+    {topic:"Trauma", front:"Classic shock (hypoperfusion) findings", back:"Anxiety/restlessness, rapid weak pulse, pale cool moist skin, thirst, falling BP late. Treat the cause, O2, keep warm, rapid transport."},
+    {topic:"Trauma", front:"Impaled object", back:"Stabilize it in place with bulky dressings. Never remove it in the field. Control bleeding around it."},
+    {topic:"OB/Peds", front:"Signs delivery is imminent", back:"Crowning, contractions under 2 minutes apart, urge to push or have a bowel movement, bag of waters ruptured. Prepare to deliver on scene."},
+    {topic:"OB/Peds", front:"First steps for a newborn", back:"Dry, warm, position airway, stimulate (flick feet/rub back). Clamp/cut cord per protocol. Suction only if obvious obstruction."},
+    {topic:"OB/Peds", front:"Supine hypotensive syndrome", back:"Late-pregnancy patient flat on her back: the uterus compresses the vena cava, BP drops. Position on her LEFT side."},
+    {topic:"OB/Peds", front:"Child CPR depth / infant CPR depth", back:"Child: about 2 inches (5 cm). Infant: about 1.5 inches (4 cm). Both at 100-120/min."},
+    {topic:"Operations", front:"Scene size-up - the 4 things", back:"Scene safety (BSI/PPE), mechanism of injury / nature of illness, number of patients, need for additional resources."},
+    {topic:"Operations", front:"Implied consent", back:"Applies to the unresponsive patient (or one who cannot make decisions) - the law assumes they would want lifesaving care."},
+    {topic:"Operations", front:"Standing orders", back:"Off-line (indirect) medical direction: written protocols that let you act without calling the doctor first."}
+  ],
+  /* ---------- QUIZ QUESTIONS ----------
+     To add a question: copy one {q, options, answer, explain} block.
+     "answer" is the index of the correct option, starting at 0. */
+  quiz: {
+    airway: {name:"Airway & Breathing", questions:[
+      {q:"A 70-year-old man is unresponsive with a pulse. He is breathing 6 times per minute and shallow. You should:", options:["Give oxygen by non-rebreather mask","Ventilate with a BVM at 10-12 breaths/min","Ventilate with a BVM about 1 breath every 6 seconds","Start chest compressions"], answer:2, explain:"Rate under 8 with poor depth is inadequate breathing - ventilate with a BVM, about 1 breath every 6 seconds (roughly 10/min) for an adult with a pulse. A non-rebreather only works if the patient breathes adequately on their own."},
+      {q:"An oral airway (OPA) is appropriate for:", options:["Any patient with snoring respirations","An unresponsive patient with no gag reflex","A conscious patient having a seizure","Any patient with facial trauma"], answer:1, explain:"OPAs go only in unresponsive patients with NO gag reflex. If the patient gags, remove it immediately - gagging can cause vomiting."},
+      {q:"When suctioning an adult's airway, the catheter should be applied:", options:["While inserting, for up to 10 seconds","While withdrawing, only as long as needed to clear the airway","While inserting, for up to 15 seconds","Only after giving 2 minutes of oxygen"], answer:1, explain:"Suction on the way OUT, never on the way in, and only as long as needed. Suctioning removes oxygen along with the fluid, so keep it brief and pre-oxygenate when possible."},
+      {q:"For a patient with suspected spinal injury who needs their airway opened, use:", options:["Head tilt-chin lift","Jaw thrust","Head tilt only","Recovery position"], answer:1, explain:"The jaw thrust opens the airway while keeping the head and neck in line. If the jaw thrust fails, airway comes first - open it however you must."},
+      {q:"A non-rebreather mask should be set to:", options:["2-6 L/min","6-10 L/min","10-15 L/min","25 L/min"], answer:2, explain:"10-15 L/min keeps the reservoir bag inflated and delivers the highest concentration an EMT can give a spontaneously breathing patient (up to about 90%)."},
+      {q:"Your patient is found in a tripod position, speaking in 2-word sentences. This tells you:", options:["The airway is fully blocked","Breathing is severely labored - this is serious","The patient is stable and can wait","The patient is hyperventilating from anxiety"], answer:1, explain:"Tripod positioning and 2-word sentences are signs of significant respiratory distress. Treat aggressively: oxygen, position of comfort, possible assisted medication, early transport."},
+      {q:"Before inserting a nasal airway (NPA), you should check for:", options:["A gag reflex","Midface or nasal trauma / nose bleed","The patient's dental history","Pupil reaction"], answer:1, explain:"Suspected midface/nasal trauma or an active nose bleed is the main caution for an NPA. Unlike the OPA, the NPA is fine WITH a gag reflex."},
+      {q:"Adequate BVM ventilation is best confirmed by:", options:["The reservoir bag refilling","Visible chest rise with each breath","An SpO2 reading","The mask making a seal sound"], answer:1, explain:"Chest rise is the real-world sign that air is going in. Give just enough volume over 1 second to see the chest rise - more than that pushes air into the stomach."}
+    ]},
+    cardiac: {name:"Cardiac & Resuscitation", questions:[
+      {q:"Adult chest compressions should be:", options:["80-100 per minute, 1.5 inches deep","100-120 per minute, 2-2.4 inches deep","120-140 per minute, 3 inches deep","As fast as possible"], answer:1, explain:"100-120/min at 2-2.4 inches (5-6 cm) with full chest recoil between compressions. Leaning on the chest between compressions cuts blood flow."},
+      {q:"The correct compression-to-ventilation ratio for adult CPR is:", options:["15:2","30:2","5:1","Continuous compressions only"], answer:1, explain:"30 compressions to 2 breaths for adult CPR, one or two rescuers."},
+      {q:"When checking for a pulse in an unresponsive adult, take no longer than:", options:["5 seconds","10 seconds","20 seconds","30 seconds"], answer:1, explain:"Maximum 10 seconds. If you are not sure there is a pulse within 10 seconds, start compressions."},
+      {q:"A 6-year-old is in cardiac arrest and your AED has no pediatric pads. You should:", options:["Not use the AED","Use the adult pads","Cut the adult pads smaller","Do CPR only until ALS arrives"], answer:1, explain:"Adult pads are acceptable when pediatric pads are not available - never delay defibrillation. Make sure the pads do not touch each other."},
+      {q:"A 62-year-old with crushing chest pain has his own prescribed nitroglycerin. You may assist ONLY if:", options:["His pain is above 7/10","His systolic BP is over about 100 and he has not taken ED drugs recently","His SpO2 is below 94%","He has taken it within the last 5 minutes"], answer:1, explain:"The classic nitro contraindications: low blood pressure (systolic under ~100) and recent erectile-dysfunction medication. Also confirm it is HIS prescription, and reassess BP after."},
+      {q:"Aspirin for a suspected heart attack is usually given as:", options:["325 mg swallowed whole","162-325 mg chewed","81 mg under the tongue","650 mg chewed"], answer:1, explain:"162-325 mg chewed (chewing speeds absorption), per local protocol/medical direction, after checking for aspirin allergy and active bleeding."},
+      {q:"Your patient regains a pulse after defibrillation and is breathing adequately but remains unresponsive, with no trauma suspected. Position them:", options:["Supine with legs raised","On their side (recovery position)","Sitting upright","Prone"], answer:1, explain:"Adequate breathing + unresponsive + no spinal concern = recovery position. It protects the airway from vomit and fluids."},
+      {q:"During two-rescuer CPR, compressors should switch about every:", options:["30 seconds","2 minutes","5 minutes","10 minutes"], answer:1, explain:"Switch about every 2 minutes (during rhythm analysis) because compressor fatigue drops compression quality fast, even when the rescuer does not feel tired."}
+    ]},
+    medical: {name:"Medical Emergencies", questions:[
+      {q:"A known diabetic is sweaty, confused, and aggressive. His wife says he took insulin but skipped lunch. He can swallow. First treatment:", options:["Insulin injection","Oral glucose","Oxygen by non-rebreather","Naloxone"], answer:1, explain:"Classic hypoglycemia: altered, sweaty, rapid onset, took insulin without eating. An AWAKE patient who can swallow gets oral glucose. Never give anything by mouth to someone who cannot protect their airway."},
+      {q:"The FAST stroke exam checks face, arms, speech, and:", options:["Temperature","Time (last known well)","Tremor","Taste"], answer:1, explain:"Time of last known well drives hospital treatment decisions. Document it, call it in, and transport rapidly."},
+      {q:"A 19-year-old stung by a bee now has hives, wheezing, and a BP of 80/50. The most important medication is:", options:["Albuterol","Oral glucose","Epinephrine","Aspirin"], answer:2, explain:"Airway/breathing involvement plus hypotension after an allergen = anaphylaxis. Epinephrine (patient's own auto-injector, adult 0.3 mg into the lateral thigh) is the lifesaving drug."},
+      {q:"During an active seizure you should:", options:["Hold the patient still","Place a bite block between the teeth","Protect the patient from injury and let the seizure run its course","Give oral glucose as soon as possible"], answer:2, explain:"Never restrain and never put anything in the mouth. Move hazards away, protect the head, time the seizure, and manage the airway afterward (recovery position, suction if needed)."},
+      {q:"Which patient may NOT receive oral glucose?", options:["A confused diabetic who answers questions","An unresponsive diabetic","A diabetic with a blood sugar of 55 who is alert","A pregnant diabetic who is awake"], answer:1, explain:"Anything by mouth requires a patient awake enough to swallow and protect their own airway. An unresponsive patient gets an airway, oxygen/ventilation, and rapid transport to ALS care."},
+      {q:"You suspect an opioid overdose: pinpoint pupils, breathing 4/min. After starting BVM ventilation, consider:", options:["Activated charcoal","Naloxone per protocol","Oral glucose","Inducing vomiting"], answer:1, explain:"Ventilate first - naloxone takes minutes to work and the patient needs to be breathed for now. Naloxone per protocol can reverse the opioid. Never induce vomiting."},
+      {q:"A patient found collapsed in a hot apartment is hot to the touch and confused. Priority actions include:", options:["Warm fluids and blankets","Rapid cooling and transport","Encouraging them to walk to the ambulance","Giving salt tablets"], answer:1, explain:"Altered mental status with heat exposure = heat stroke, a true emergency. Move to a cool place, remove clothing, cool aggressively, and transport."},
+      {q:"A 55-year-old is vomiting bright red blood and is pale, cool, and sweaty with a weak rapid pulse. You should expect and treat for:", options:["Food poisoning","Shock (hypoperfusion)","Appendicitis","A panic attack"], answer:1, explain:"Vomiting blood plus pale/cool/moist skin and tachycardia = internal bleeding with shock. High-flow oxygen, keep warm, rapid transport, nothing by mouth."}
+    ]},
+    trauma: {name:"Trauma & Shock", questions:[
+      {q:"First action for severe bleeding from a forearm laceration:", options:["Apply a tourniquet immediately","Direct pressure with a dressing","Elevate the arm and wait","Pack the wound with gauze first"], answer:1, explain:"Direct pressure first. If bleeding is life-threatening or not controlled, go to a tourniquet early - but pressure is the first move for most wounds."},
+      {q:"When applying a tourniquet:", options:["Place it over the joint nearest the wound","Place it 2-3 inches above the wound, not over a joint, and note the time","Loosen it every 10 minutes","Cover it with a bandage so the patient cannot see it"], answer:1, explain:"2-3 inches above the wound, never over a joint, tighten until bleeding stops, record the time, and never loosen or cover it."},
+      {q:"Early signs of shock (hypoperfusion) include:", options:["Slow strong pulse and warm dry skin","Anxiety, rapid weak pulse, pale cool moist skin","High blood pressure and flushed skin","Dilated pupils and fever"], answer:1, explain:"Anxiety/restlessness, tachycardia, and pale/cool/clammy skin come first. Falling blood pressure is a LATE sign - do not wait for it."},
+      {q:"A patient has a screwdriver impaled in the thigh. You should:", options:["Remove it and apply pressure","Stabilize it in place with bulky dressings","Remove it only if bleeding is severe","Bend it flat against the leg"], answer:1, explain:"Impaled objects stay in - they may be plugging damaged vessels. Stabilize with bulky dressings, control bleeding around the object, and transport."},
+      {q:"Paradoxical chest movement (one section moving opposite to the rest) indicates:", options:["A simple rib bruise","Flail chest","A pneumothorax","Hyperventilation"], answer:1, explain:"Flail chest: two or more ribs broken in two or more places. The loose segment moves in on inspiration and out on expiration. Support it and give oxygen/ventilation as needed."},
+      {q:"For a partial-thickness (blistering) burn on the forearm, appropriate BLS care is:", options:["Apply burn ointment","Pop the blisters to relieve pressure","Cover with a dry sterile dressing after stopping the burning","Pack the arm in ice"], answer:2, explain:"Stop the burning, remove jewelry, cover with a dry sterile dressing. No ointments, no ice, never pop blisters."},
+      {q:"A fall victim has neck pain, tingling in both hands, and was diving into shallow water. Priority:", options:["Have them stand slowly to test balance","Manual spinal motion restriction while you assess","Apply a traction splint","Rapid extrication to the stretcher"], answer:1, explain:"Mechanism plus midline neck pain and neurological symptoms = hold manual in-line stabilization and keep the spine still throughout assessment and packaging."},
+      {q:"General treatment for shock includes all EXCEPT:", options:["High-concentration oxygen","Keeping the patient warm","Giving water for their thirst","Controlling external bleeding"], answer:2, explain:"Nothing by mouth in shock - the patient may need surgery and cannot protect against vomiting. Oxygen, warmth, bleeding control, position of comfort/supine, rapid transport."}
+    ]},
+    obpeds: {name:"OB & Pediatrics", questions:[
+      {q:"Which finding means delivery is imminent?", options:["Contractions 10 minutes apart","Crowning of the baby's head","The patient feels nauseated","Contractions began yesterday"], answer:1, explain:"Crowning, contractions under 2 minutes apart, and an urge to push mean the baby is coming now - prepare to deliver on scene."},
+      {q:"Immediately after birth, the priority for the newborn is:", options:["Cutting the cord","Drying, warming, positioning the airway, and stimulating","APGAR scoring","Clamping the cord within 10 seconds"], answer:1, explain:"Dry, warm, position, stimulate. Most newborns respond to that alone. Suction only if there is obvious obstruction; cord care per protocol."},
+      {q:"A woman 8 months pregnant feels dizzy when lying flat on her back. You should:", options:["Elevate her legs","Position her on her left side","Have her sit fully upright","Give her water"], answer:1, explain:"Supine hypotensive syndrome: the heavy uterus compresses the vena cava when she is flat. Left side (or tilt the backboard) takes the pressure off."},
+      {q:"A prolapsed umbilical cord (cord presenting first) requires:", options:["Pushing the cord back in","Knee-chest or elevated-hips position and a gloved hand lifting the presenting part off the cord","Immediate delivery on scene","Clamping the cord in two places"], answer:1, explain:"Take pressure OFF the cord: hips elevated/knee-chest, gloved hand lifting the baby off the cord, moist dressing over the cord, rapid transport. Never push it back in."},
+      {q:"A newborn is floppy and not breathing after 30 seconds of drying and stimulation. Next step:", options:["Continue rubbing the back for 2 more minutes","Begin BVM ventilations","Start chest compressions","Suction for 30 seconds"], answer:1, explain:"If stimulation does not produce breathing, begin ventilations (about 40-60/min for a newborn). Compressions are added only if the heart rate stays under 60 despite ventilation."},
+      {q:"The most common cause of cardiac arrest in children is:", options:["Heart attack","Respiratory failure","Stroke","Poisoning"], answer:1, explain:"Kids rarely arrest from a primary heart problem - they arrest because breathing failed first. That is why airway and ventilation matter so much in pediatrics."},
+      {q:"Chest compression depth for a 5-year-old is about:", options:["1 inch","2 inches (5 cm)","3 inches","0.5 inch"], answer:1, explain:"Child: about 2 inches (5 cm), roughly one-third the depth of the chest. Infant: about 1.5 inches (4 cm)."},
+      {q:"When examining a toddler, the best approach is usually:", options:["Head-to-toe, quickly, with the parent out of the room","Toe-to-head (trunk first is upsetting), with the child on the parent's lap","Only while the child is distracted by video","Head-to-toe like an adult, to save time"], answer:1, explain:"With toddlers, work toe-to-head so the scary parts (face, airway) come last, and keep the child with a parent when possible."}
+    ]},
+    operations: {name:"EMS Operations & Safety", questions:[
+      {q:"The FIRST priority at every scene is:", options:["The patient's airway","Your own safety (scene safety / BSI)","Calling the hospital","Gathering the patient's medications"], answer:1, explain:"You cannot help anyone if you become a patient. Scene safety and PPE/BSI come before every patient contact."},
+      {q:"Implied consent applies to:", options:["Any adult who is awake","An unresponsive patient who cannot give consent","Any patient under 18","Patients who refuse care"], answer:1, explain:"The law assumes an unresponsive or decision-incapable patient would agree to lifesaving care. A competent, awake adult must give actual (expressed) consent."},
+      {q:"Standing orders are an example of:", options:["On-line (direct) medical direction","Off-line (indirect) medical direction","Implied consent","Mutual aid"], answer:1, explain:"Standing orders/protocols are written in advance by the medical director, so you act without calling for permission each time. Calling the doctor on scene is on-line direction."},
+      {q:"A competent adult refuses transport after a car crash. You should:", options:["Transport anyway under implied consent","Document the refusal, explain the risks, and have them sign per protocol","Have police arrest them","Leave without any paperwork"], answer:1, explain:"Competent adults may refuse. Your job: make sure they understand the risks, document carefully, get a witnessed signature, and advise them to seek care if things change."},
+      {q:"Leaving a patient who still needs care, after you have started treatment and without turning them over to someone of equal or higher training, is:", options:["Negligence only if harm occurs","Abandonment","Within scope if you are off duty","Acceptable if the patient is rude"], answer:1, explain:"Once you start care you must continue until someone of equal or higher certification takes over. Leaving early is abandonment."},
+      {q:"BSI (body substance isolation) for a patient vomiting blood means at minimum:", options:["Gloves only","Gloves, eye protection, and a mask/gown as needed","Nothing if you have been vaccinated","A hazmat suit"], answer:1, explain:"Match PPE to the exposure: gloves always, add eye protection, mask, and gown when blood or body fluids may splash."},
+      {q:"You arrive to find two patients after a car crash and you are alone. You should first:", options:["Treat the closest patient","Call for additional resources and triage","Treat the quietest patient","Move both into your ambulance"], answer:1, explain:"Size up the scene, request the resources you need early, then triage - treat the most critical salvageable patients first."},
+      {q:"Good Samaritan laws generally protect EMS providers who:", options:["Act within their training, in good faith, without gross negligence","Accept payment for helping","Perform any procedure they have seen done","Are never liable for anything"], answer:0, explain:"Good Samaritan laws cover care given in good faith, within your scope, without gross negligence. They are not blanket immunity."}
+    ]}
+  },
+  /* ---------- SKILL SHEET CHECKLISTS ----------
+     Check off each step as you practice it, then tap Grade.
+     Items marked CRITICAL are modeled on NREMT critical criteria:
+     leave one unchecked and you would fail that station.
+     Practice aid only - always drill from the official current sheet. */
+  skillsheets: [
+    {id:"medical", name:"Patient Assessment / Management - Medical", items:[
+      {t:"Takes or verbalizes appropriate PPE / BSI precautions", p:1, crit:true},
+      {t:"Determines the scene is safe", p:1, crit:true},
+      {t:"Determines the nature of illness", p:1},
+      {t:"Determines the number of patients", p:1},
+      {t:"Requests additional EMS assistance if needed", p:1},
+      {t:"Considers stabilization of the spine", p:1},
+      {t:"Determines responsiveness / level of consciousness (AVPU)", p:1},
+      {t:"Determines chief complaint / apparent life threats", p:1},
+      {t:"Assesses airway and breathing (assessment, then O2/ventilation as indicated)", p:1, crit:true},
+      {t:"Assesses circulation (pulse, skin, bleeding)", p:1, crit:true},
+      {t:"Identifies priority patients / makes transport decision", p:1},
+      {t:"Obtains history of present illness (OPQRST)", p:4},
+      {t:"Obtains SAMPLE history", p:4},
+      {t:"Performs focused secondary assessment (physical exam of affected systems)", p:2},
+      {t:"Obtains baseline vital signs", p:4},
+      {t:"Performs additional diagnostics as indicated (pupils, blood glucose)", p:2},
+      {t:"States an appropriate field impression", p:2},
+      {t:"Oxygen therapy as indicated", p:2, crit:true},
+      {t:"Appropriate intervention / medication assist per protocol", p:2},
+      {t:"Avoids dangerous or contraindicated interventions", p:2, crit:true},
+      {t:"Reassesses patient (repeats primary survey)", p:1},
+      {t:"Repeats vital signs", p:1},
+      {t:"Re-evaluates response to interventions", p:1},
+      {t:"Provides report / handoff to arriving crew or hospital", p:1}
+    ]},
+    {id:"trauma", name:"Patient Assessment / Management - Trauma", items:[
+      {t:"Takes or verbalizes appropriate PPE / BSI", p:1, crit:true},
+      {t:"Determines scene safety", p:1, crit:true},
+      {t:"Determines mechanism of injury", p:1},
+      {t:"Determines number of patients", p:1},
+      {t:"Requests additional help if needed", p:1},
+      {t:"Considers / verbalizes spinal stabilization", p:1, crit:true},
+      {t:"Determines responsiveness (AVPU)", p:1},
+      {t:"Determines chief complaint / apparent life threats", p:1},
+      {t:"Assesses airway and breathing, initiates oxygen/ventilation", p:1, crit:true},
+      {t:"Assesses circulation: pulse, skin, controls major bleeding", p:1, crit:true},
+      {t:"Identifies priority patient / makes transport decision", p:1, crit:true},
+      {t:"Rapid trauma assessment: head", p:1},
+      {t:"Rapid trauma assessment: neck", p:1},
+      {t:"Rapid trauma assessment: chest", p:1},
+      {t:"Rapid trauma assessment: abdomen / pelvis", p:1},
+      {t:"Rapid trauma assessment: extremities", p:1},
+      {t:"Rapid trauma assessment: posterior / back", p:1},
+      {t:"Obtains baseline vital signs", p:1},
+      {t:"Obtains SAMPLE history", p:1},
+      {t:"Manages secondary injuries appropriately", p:1},
+      {t:"Reassesses patient and repeats vitals", p:1, crit:true}
+    ]},
+    {id:"aed", name:"Cardiac Arrest Management / AED", items:[
+      {t:"Takes or verbalizes PPE / BSI", p:1, crit:true},
+      {t:"Determines scene safety", p:1},
+      {t:"Checks responsiveness, activates EMS / sends for AED", p:1, crit:true},
+      {t:"Checks breathing and pulse simultaneously, no more than 10 seconds", p:1, crit:true},
+      {t:"Immediately begins high-quality CPR: correct rate (100-120/min)", p:1, crit:true},
+      {t:"Adequate depth (2-2.4 in adult), full recoil", p:1, crit:true},
+      {t:"Correct ratio 30:2, minimal interruptions", p:1},
+      {t:"Turns on AED power", p:1},
+      {t:"Attaches pads correctly to bare, dry chest", p:1},
+      {t:"Clears patient during analysis - no one touching", p:1, crit:true},
+      {t:"Delivers shock safely if advised, clears patient first", p:1, crit:true},
+      {t:"Immediately resumes CPR after shock / no-shock", p:1, crit:true},
+      {t:"Switches compressors about every 2 minutes", p:1},
+      {t:"Verbalizes next steps: continue CPR, transport decision, reassessment", p:1}
+    ]},
+    {id:"bvm", name:"BVM Ventilation of an Apneic Patient", items:[
+      {t:"Takes or verbalizes PPE / BSI", p:1, crit:true},
+      {t:"Checks responsiveness and breathing", p:1},
+      {t:"Opens airway appropriately (jaw thrust if trauma)", p:1, crit:true},
+      {t:"Checks pulse - no more than 10 seconds", p:1},
+      {t:"Inserts adjunct (OPA/NPA) correctly", p:1},
+      {t:"Assembles BVM, connects to oxygen at 15 L/min", p:1},
+      {t:"Creates a proper mask seal (E-C clamp / two-rescuer technique)", p:1, crit:true},
+      {t:"Ventilates 1 breath every 6 seconds (adult), over 1 second each", p:1, crit:true},
+      {t:"Delivers adequate volume - visible chest rise, no more", p:1, crit:true},
+      {t:"Reassesses breathing and pulse after about 2 minutes", p:1},
+      {t:"Suctions airway if needed (on withdrawal, brief)", p:1}
+    ]},
+    {id:"nrm", name:"Oxygen Administration - Non-Rebreather Mask", items:[
+      {t:"Takes or verbalizes PPE / BSI", p:1},
+      {t:"Gathers and assembles regulator and tank safely (cracks valve first)", p:1},
+      {t:"Checks tank pressure (full ~2000 psi), attaches regulator", p:1},
+      {t:"Prefills the reservoir bag before placing on patient", p:1},
+      {t:"Sets flow rate 10-15 L/min so bag stays inflated", p:1, crit:true},
+      {t:"Applies mask snugly over nose and mouth", p:1},
+      {t:"Confirms patient tolerates mask and SpO2/condition reassessed", p:1},
+      {t:"Verbalizes changing tank when pressure reads safe residual (about 500 psi)", p:1}
+    ]},
+    {id:"bleed", name:"Bleeding Control / Shock Management", items:[
+      {t:"Takes or verbalizes PPE / BSI", p:1, crit:true},
+      {t:"Applies direct pressure to the wound", p:1, crit:true},
+      {t:"Elevates and applies additional dressings/bandage as needed", p:1},
+      {t:"Applies tourniquet early for uncontrolled extremity bleeding", p:1, crit:true},
+      {t:"Tourniquet placed 2-3 in above wound, not over a joint", p:1},
+      {t:"Notes / verbalizes tourniquet application time", p:1},
+      {t:"Administers high-concentration oxygen", p:1},
+      {t:"Positions patient appropriately, prevents heat loss (blanket)", p:1},
+      {t:"Reassesses bleeding control and patient condition", p:1, crit:true},
+      {t:"Recognizes and verbalizes need for rapid transport", p:1}
+    ]},
+    {id:"spineSupine", name:"Spinal Immobilization - Supine Patient", items:[
+      {t:"Takes or verbalizes PPE / BSI", p:1},
+      {t:"Directs assistant to hold manual in-line head stabilization", p:1, crit:true},
+      {t:"Assesses motor, sensory, and circulation in all extremities BEFORE moving", p:1},
+      {t:"Applies properly sized cervical collar", p:1},
+      {t:"Positions immobilization device without moving the neck", p:1},
+      {t:"Moves patient onto device without compromising the spine (log roll)", p:1, crit:true},
+      {t:"Pads voids / spaces as needed (head, under knees)", p:1},
+      {t:"Secures torso BEFORE head", p:1, crit:true},
+      {t:"Secures head to device last, maintains neutral alignment", p:1},
+      {t:"Secures arms and legs appropriately", p:1},
+      {t:"Reassesses motor, sensory, circulation AFTER immobilizing", p:1},
+      {t:"Maintains manual stabilization until fully secured", p:1, crit:true}
+    ]},
+    {id:"spineSeated", name:"Spinal Immobilization - Seated Patient", items:[
+      {t:"Takes or verbalizes PPE / BSI", p:1},
+      {t:"Directs manual in-line head stabilization", p:1, crit:true},
+      {t:"Assesses motor, sensory, circulation in all extremities first", p:1},
+      {t:"Applies properly sized cervical collar", p:1},
+      {t:"Positions short board / vest device behind patient", p:1},
+      {t:"Secures torso to device first", p:1, crit:true},
+      {t:"Evaluates and pads behind the head as needed", p:1},
+      {t:"Secures head last, neutral alignment maintained", p:1},
+      {t:"Rotates / moves patient to long board without twisting the spine", p:1, crit:true},
+      {t:"Reassesses motor, sensory, circulation after moving", p:1}
+    ]},
+    {id:"joint", name:"Joint Injury Immobilization", items:[
+      {t:"Takes or verbalizes PPE / BSI", p:1},
+      {t:"Directs manual stabilization of the injury", p:1},
+      {t:"Assesses distal pulse, motor, and sensation BEFORE splinting", p:1, crit:true},
+      {t:"Selects proper splinting material", p:1},
+      {t:"Immobilizes the joint in the position found (does not realign)", p:1, crit:true},
+      {t:"Immobilizes the bone above AND below the injured joint", p:1},
+      {t:"Secures entire injured extremity without cutting off circulation", p:1},
+      {t:"Reassesses distal pulse, motor, sensation AFTER splinting", p:1, crit:true}
+    ]},
+    {id:"longbone", name:"Long Bone Immobilization", items:[
+      {t:"Takes or verbalizes PPE / BSI", p:1},
+      {t:"Directs manual stabilization of the injury", p:1},
+      {t:"Assesses distal pulse, motor, and sensation BEFORE splinting", p:1, crit:true},
+      {t:"Measures / sizes the splint appropriately", p:1},
+      {t:"Applies the splint, immobilizing the joint above AND below the fracture", p:1, crit:true},
+      {t:"Pads the splint / secures without excessive pressure", p:1},
+      {t:"Secures hand/foot in position of function", p:1},
+      {t:"Reassesses distal pulse, motor, sensation AFTER splinting", p:1, crit:true}
+    ]}
+  ],
+  /* ---------- SCENARIOS ----------
+     The dispatch text shows first. Everything else is revealed only
+     when the user asks or acts (type things like "check airway",
+     "blood pressure", "give oxygen"). Copy a whole block to add one.
+     patterns = words that trigger that finding (matched loosely). */
+  scenarios: [
+    {
+      id:"asthma", cat:"Respiratory", title:"Difficulty breathing",
+      dispatch:"Dispatch: Medic 12, respond to 44 Hillel Street, apartment 3, for a 68-year-old female with difficulty breathing. Time out 14:22.",
+      noi:"A 68-year-old female with difficulty breathing, per dispatch.",
+      arrival:"You arrive at a second-floor apartment. No hazards. A woman sits on the edge of a chair leaning forward on her hands. One patient; her husband is pacing nearby.",
+      appearance:"She appears anxious and is working hard to breathe, leaning forward in a tripod position.",
+      avpu:"Alert and oriented x4, but anxious. She answers, but only in 2-3 word bursts.",
+      chief:"'I can't... catch my breath.' It started about 2 hours ago and keeps getting worse.",
+      airway:"Airway is patent - she is speaking, though only in short bursts.",
+      breathing:"Rate 28 and labored with accessory muscle use. You hear wheezing in all lung fields on auscultation.",
+      circulation:"Radial pulse 112, regular. Skin pale and moist. No signs of bleeding.",
+      opqrst:"Onset 2 hours ago, gradually worsening. Worse with any exertion. She describes tightness in her chest. Nothing radiates. Severity 7/10 for breathing difficulty. Constant since it started.",
+      sample:"Allergies: none. Medications: albuterol inhaler - she holds up an EMPTY inhaler; ran out 3 days ago. History: asthma since childhood, no recent hospitalizations. Last ate at breakfast. Events: cleaned a dusty storage room this morning.",
+      physical:"Tripod positioning, accessory muscle use, slight blue tinge at the lips. Chest rises symmetrically. No jugular vein distension, no leg swelling.",
+      vitals:{bp:"128/84", hr:"112, regular", rr:"28, labored", spo2:"89% on room air", skin:"pale, moist", pupils:"equal and reactive", bgl:null},
+      patients:"One patient.", resources:"ALS backup is available, 8 minutes out.",
+      impression:["asthma","bronchospasm","reactive airway"],
+      keyIntervention:{patterns:["albuterol","inhaler","bronchodilator","breathing treatment","nebulizer"], label:"Assists with the patient's albuterol inhaler (per protocol)", response:"She has a prescribed albuterol inhaler, but it is empty. Per your protocol you contact medical direction, who authorizes assisting with a spare inhaler from your kit. After 2 puffs with a spacer, her wheezing begins to ease."},
+      o2Response:"You apply a non-rebreather at 15 L/min. Over the next few minutes her breathing effort eases slightly and her color improves.",
+      reassessGood:"Repeat vitals after treatment: RR 18 and easier, SpO2 96% on oxygen, HR 96, BP 122/80. Wheezing decreased. She can speak in full sentences.",
+      reassessBad:"Repeat vitals: RR 30, SpO2 87%, HR 118. She is more exhausted and speaking less. Her condition is getting worse without treatment.",
+      extra:[
+        {patterns:["husband","family","bystander"], response:"Her husband confirms the asthma history and says this attack is the worst she has had. He already called her doctor, who said to go to the hospital."},
+        {patterns:["lung sounds","auscultat","listen"], response:"Expiratory wheezes in all fields, bilaterally. Air entry is reduced at the bases."}
+      ],
+      dangerous:[
+        {patterns:["lay (her |the patient )?(down|flat)","supine"], response:"Lying her flat makes her breathing visibly harder. You sit her back up - patients in respiratory distress need a position of comfort, usually sitting upright."},
+        {patterns:["water","drink","food"], response:"Nothing by mouth for a patient in respiratory distress - aspiration risk."}
+      ]
+    },
+    {
+      id:"chestpain", cat:"Cardiac", title:"Chest pain",
+      dispatch:"Dispatch: Medic 12, respond to 7 King George Street, office building lobby, for a 62-year-old male with chest pain. Time out 09:41.",
+      noi:"A 62-year-old male with chest pain, per dispatch.",
+      arrival:"Security waves you into the lobby. A man sits on a bench, one fist pressed against the center of his chest. He looks gray and sweaty. One patient.",
+      appearance:"He appears ill - pale, sweating, clutching his chest.",
+      avpu:"Alert and oriented x4. He is frightened and keeps asking if he is having a heart attack.",
+      chief:"'Crushing pain in the middle of my chest. It goes into my left arm and my jaw.'",
+      airway:"Airway is patent - speaking in full sentences.",
+      breathing:"Rate 22, unlabored. Lung sounds clear bilaterally.",
+      circulation:"Radial pulse 104, slightly irregular. Skin pale, cool, and sweaty (diaphoretic). No bleeding.",
+      opqrst:"Onset 45 minutes ago while climbing stairs. Nothing makes it better or worse, including rest. Quality: crushing pressure. Radiates to left arm and jaw. Severity 8/10. Constant since onset. Also nauseated.",
+      sample:"Allergies: penicillin. Medications: a blood pressure pill daily, and he has a prescribed nitroglycerin bottle in his pocket that he has never used. History: high blood pressure, high cholesterol. Father died of a heart attack at 58. Last ate 2 hours ago. Events: carrying boxes up stairs when it started.",
+      physical:"No trauma. Chest rises equally. He is nauseated but has not vomited. Denies any pain on palpation - pressing does not change it.",
+      vitals:{bp:"148/92", hr:"104, slightly irregular", rr:"22", spo2:"95% on room air", skin:"pale, cool, diaphoretic", pupils:"equal and reactive", bgl:"118 mg/dL"},
+      patients:"One patient.", resources:"ALS backup is available if requested.",
+      impression:["heart attack","cardiac","mi","myocardial","acs","acute coronary","angina"],
+      keyIntervention:{patterns:["aspirin","asa","162","325"], label:"Administers aspirin 162-325 mg chewed (per protocol)", response:"After confirming no aspirin allergy and no active bleeding, you give aspirin 324 mg (four 81 mg tablets) to chew, per your protocol and medical direction. He chews and swallows them."},
+      o2Response:"His SpO2 is 95% and breathing is easy, so per current practice you withhold high-flow oxygen for now (oxygen is for SpO2 under 94% or distress) and monitor closely. (Some local protocols still call for oxygen - follow yours.)",
+      reassessGood:"Repeat vitals: BP 140/88, HR 96, RR 18, SpO2 96%. Pain now 5/10. He looks less gray and says the nausea eased.",
+      reassessBad:"Repeat vitals: BP 154/96, HR 110, RR 24. Pain still 8/10. He is more anxious. Nothing has improved - he needs treatment and transport.",
+      extra:[
+        {patterns:["nitro"], response:"He carries his own prescribed nitroglycerin, never used. His BP is 148/92 and he takes no erectile-dysfunction drugs, so assisting is an option per protocol: one spray/tablet under the tongue, then reassess BP. After the dose his pain drops to 5/10."},
+        {patterns:["12.?lead","ekg","ecg"], response:"A 12-lead is an ALS skill in most systems - your ALS backup can acquire it en route. Your job is aspirin, monitoring, and calm, rapid transport."},
+        {patterns:["denial","family history"], response:"His father died of a heart attack at 58 - a major risk factor. He admits he has been 'meaning to get checked' for months."}
+      ],
+      dangerous:[
+        {patterns:["walk (him|the patient)","have him walk"], response:"Walking increases the heart's oxygen demand and can worsen the damage. You move him by stretcher/wheelchair and keep him calm and still."},
+        {patterns:["food","coffee","water"], response:"Nothing by mouth - he may need procedures at the hospital."}
+      ]
+    },
+    {
+      id:"mvashock", cat:"Shock", title:"Car crash with shock",
+      dispatch:"Dispatch: Medic 12, respond to the intersection of Jaffa Road and King George for a motor vehicle collision, one car into a pole. Time out 22:15.",
+      noi:"A car into a pole - mechanism suggests possible high energy. Watch for traffic hazards.",
+      arrival:"Police have blocked the lane. One car, heavy front-end damage, cracked windshield with a spiderweb at head height. The driver, a man in his 30s, is out of the car sitting on the curb, holding a blood-soaked jacket against his forearm.",
+      appearance:"He looks pale and restless, and keeps shifting position. The jacket on his arm is dripping blood.",
+      avpu:"Alert and oriented x4, but anxious and repeating himself - an early sign of shock.",
+      chief:"'My arm is killing me and I feel dizzy. I hit the pole and the airbag went off.'",
+      airway:"Airway patent - speaking clearly.",
+      breathing:"Rate 24, unlabored. Lung sounds clear and equal.",
+      circulation:"Radial pulse 122 and weak. Skin pale, cool, and moist. A deep forearm laceration is bleeding steadily through the improvised dressing.",
+      opqrst:"Arm pain 7/10, sharp, constant since the crash. Dizziness started after he stood up. Chest is sore from the seatbelt but he is not short of breath.",
+      sample:"Allergies: none. Medications: none. History: none. Last ate dinner 3 hours ago. Events: swerved to avoid another car, hit the pole at speed.",
+      physical:"Deep 10 cm laceration to the left forearm, bleeding steadily. Seatbelt mark across the chest and abdomen. Abdomen slightly tender on the left side. No other obvious injuries. (In a real exam you would verbalize a full rapid trauma assessment.)",
+      vitals:{bp:"98/64", hr:"122, weak", rr:"24", spo2:"97% on room air", skin:"pale, cool, moist", pupils:"equal, slightly dilated", bgl:null},
+      patients:"One patient - police confirm he was the only occupant.", resources:"Fire and additional units are on scene for traffic control.",
+      impression:["shock","hypovolemi","internal bleeding","blood loss"],
+      keyIntervention:{patterns:["pressure","dressing","tourniquet","control (the )?bleed","bandage","pack"], label:"Controls the external bleeding (direct pressure, tourniquet if uncontrolled)", response:"You apply firm direct pressure with a trauma dressing. The bleeding slows but soaks through, so you apply a tourniquet 2-3 inches above the wound and tighten until the bleeding stops. You note the time: 22:24."},
+      o2Response:"You administer oxygen by non-rebreather at 15 L/min and keep him warm with a blanket.",
+      reassessGood:"Repeat vitals: BP 100/66, HR 118, RR 22, SpO2 99% on oxygen. Bleeding controlled. He is still pale and anxious - shock is present even with stable numbers. Keep him warm and transport rapidly.",
+      reassessBad:"Repeat vitals: BP 90/58, HR 130, RR 26. He is more restless and his arm is still bleeding onto the pavement. He is getting worse - uncontrolled shock kills.",
+      extra:[
+        {patterns:["abdomen","belly","stomach"], response:"Abdomen is slightly tender and starting to look distended on the left side - worrying for internal bleeding. Combined with his vital signs, treat for shock and go."},
+        {patterns:["spine","c.?spine","neck","board"], response:"He was ambulatory on scene with no neck pain, no neuro deficits, and is fully alert, so per spinal motion restriction guidelines you maintain awareness but a long board is not automatically indicated. (Follow your local protocol.)"}
+      ],
+      dangerous:[
+        {patterns:["water","drink","food"], response:"Nothing by mouth in shock - he may need surgery. Moisten his lips if he complains, but no fluids."},
+        {patterns:["remove (the )?tourniquet","loosen (the )?tourniquet"], response:"Never loosen or remove a tourniquet in the field - the bleeding restarts. It stays until definitive care."}
+      ]
+    },
+    {
+      id:"seizure", cat:"Neurological", title:"Seizure at the gym",
+      dispatch:"Dispatch: Medic 12, respond to FitLife Gym, 12 Emek Refaim, for a 45-year-old female who had a seizure. Time out 18:03.",
+      noi:"A 45-year-old female, reported seizure.",
+      arrival:"Gym staff wave you to the stretching area. A woman lies on a mat on her back, drowsy and confused. Staff cleared equipment away from her. One patient.",
+      appearance:"She appears exhausted and confused - postictal. There is a small puddle of saliva by her cheek.",
+      avpu:"She opens her eyes when you speak and mumbles unclear answers - responds to Verbal stimulus, slowly improving toward Alert over several minutes.",
+      chief:"She cannot tell you yet. A witness says she collapsed mid-workout and shook all over for about 2 minutes, then stopped.",
+      airway:"Noisy, snoring respirations that improve when you roll her onto her side into the recovery position. No vomit. Suction is ready if needed.",
+      breathing:"Rate 18, adequate depth. No wheezing or stridor.",
+      circulation:"Radial pulse 108, strong and regular. Skin warm, flushed, and sweaty. No bleeding; small tongue bite with minor blood in the mouth.",
+      opqrst:"She is too confused to answer at first. As she wakes she reports an 'odd smell' right before it happened, then nothing until now. No pain.",
+      sample:"Allergies: none. Medications: 'a seizure pill' she stopped taking 2 weeks ago because she felt fine. History: epilepsy. Last ate 4 hours ago. Events: exercising hard when it started.",
+      physical:"No head injury visible. Moves all four limbs equally. Small laceration inside the cheek/tongue. No incontinence.",
+      vitals:{bp:"134/86", hr:"108", rr:"18", spo2:"96% on room air", skin:"flushed, sweaty", pupils:"equal, sluggish at first, improving", bgl:"96 mg/dL"},
+      patients:"One patient.", resources:"No additional resources needed unless she deteriorates.",
+      impression:["seizure","epilep","postictal"],
+      keyIntervention:{patterns:["recovery position","on (her |the )?side","roll (her|the patient)","position","airway","suction"], label:"Protects the airway - recovery position, suction available", response:"You roll her into the recovery position. The snoring stops and her breathing quiets. She gradually becomes more alert over the next 10 minutes."},
+      o2Response:"You apply oxygen by non-rebreather at 15 L/min. Her color and alertness slowly improve.",
+      reassessGood:"Repeat vitals: BP 128/82, HR 92, RR 16, SpO2 98%. She is now alert and oriented, embarrassed but well. She remembers her name and where she is.",
+      reassessBad:"Repeat vitals: BP 138/88, HR 112, RR 20. She is still confused and snoring respirations return when she is on her back. The airway still needs managing.",
+      extra:[
+        {patterns:["witness","staff","bystander","gym"], response:"A trainer says the shaking lasted about 2 minutes, all limbs, and she did not hit her head when she fell - he caught her shoulders. This matches a generalized tonic-clonic seizure."},
+        {patterns:["medication","pill","seizure pill","compliance"], response:"She stopped her anti-seizure medication 2 weeks ago - a very common trigger. Document this and tell the receiving crew."}
+      ],
+      dangerous:[
+        {patterns:["restrain","hold (her|the patient) down","\\bpin (her|him|them|the patient)"], response:"Restraining a seizing patient causes injuries to both of you. Protect from harm, do not restrain."},
+        {patterns:["bite block","in (her|the) mouth","spoon","wallet"], response:"Nothing in the mouth - it breaks teeth, obstructs the airway, and does not protect the tongue."}
+      ]
+    },
+    {
+      id:"stroke", cat:"Neurological", title:"Possible stroke",
+      dispatch:"Dispatch: Medic 12, respond to 19 Azza Street, apartment 12, for a 70-year-old male with slurred speech. Time out 07:52.",
+      noi:"A 70-year-old male with slurred speech - think stroke until proven otherwise.",
+      arrival:"His wife meets you at the door. He is sitting in an armchair, awake, watching you with a worried expression. The right side of his mouth droops. One patient.",
+      appearance:"He appears frustrated - he is trying to speak and the words come out slurred. Obvious right-sided facial droop.",
+      avpu:"Alert. He knows who and where he is, but his speech is slurred and hard to understand.",
+      chief:"His wife speaks for him: 'He was fine at breakfast. At 7:30 his words went strange and his right arm went weak.'",
+      airway:"Airway is patent. No drooling; he swallows his own saliva without difficulty.",
+      breathing:"Rate 16, unlabored. Lung sounds clear.",
+      circulation:"Radial pulse 88, regular. Skin warm, pink, dry. No bleeding.",
+      opqrst:"Sudden onset at 7:30 this morning (LAST KNOWN WELL: 7:15 at breakfast). No pain. Symptoms constant, not improving.",
+      sample:"Allergies: none. Medications: a blood thinner (warfarin) and a blood pressure pill. History: atrial fibrillation, high blood pressure, TIA ('mini-stroke') last year. Last ate breakfast at 7:00. Events: stood up from the table and his speech changed.",
+      physical:"FAST exam: Face - right-sided droop. Arms - right arm drifts down and he cannot grip with the right hand. Speech - slurred. Time - last known well 7:15. He follows commands and moves his left side normally.",
+      vitals:{bp:"176/98", hr:"88, regular", rr:"16", spo2:"97% on room air", skin:"warm, pink, dry", pupils:"equal and reactive", bgl:"104 mg/dL"},
+      patients:"One patient.", resources:"ALS available; a stroke alert to the hospital is appropriate.",
+      impression:["stroke","cva","brain attack"],
+      keyIntervention:{patterns:["transport","stroke center","hospital","load and go","priority","go now","rapid"], label:"Recognizes time-critical stroke and initiates rapid transport (with stroke alert)", response:"You recognize a possible stroke within the treatment window. You package him promptly, call a stroke alert with the last-known-well time of 7:15, and transport without delaying on scene."},
+      o2Response:"SpO2 is 97% with easy breathing, so you withhold oxygen per current practice (treat hypoxia, not numbers above 94%) and monitor. Follow your local protocol if it differs.",
+      reassessGood:"En route repeat: BP 180/100, HR 86, RR 16, SpO2 97%. No change in deficits - facial droop and right arm drift persist. He remains alert and his airway is holding.",
+      reassessBad:"Repeat: BP 184/102, HR 90. Deficits unchanged. Every minute without hospital care costs brain cells - minutes matter here.",
+      extra:[
+        {patterns:["fast","stroke exam","droop","drift"], response:"FAST: Face - right droop. Arms - right drift, weak right grip. Speech - slurred. Time - last known well 7:15. Positive stroke screen."},
+        {patterns:["wife","family"], response:"His wife confirms the warfarin (blood thinner) and the TIA last year, and gives you his medication list to bring. Blood thinners matter to the stroke team."},
+        {patterns:["walk"], response:"He cannot walk safely with the right-sided weakness. Move him by stretcher."}
+      ],
+      dangerous:[
+        {patterns:["food","water","drink","coffee"], response:"Nothing by mouth with a possible stroke - swallowing may be impaired even if it looks fine. Aspiration risk."},
+        {patterns:["aspirin"], response:"Aspirin is a field NO for possible stroke - if this is a BLEED into the brain, aspirin makes it worse. That decision belongs to the hospital after a scan."}
+      ]
+    },
+    {
+      id:"hypoglycemia", cat:"Diabetic", title:"Diabetic emergency",
+      dispatch:"Dispatch: Medic 12, respond to 3 Ben Yehuda Street, clothing shop, for a 22-year-old male acting strangely. Time out 13:37.",
+      noi:"A 22-year-old male with altered behavior - consider diabetic emergency, overdose, head injury, or seizure.",
+      arrival:"A shop worker points you to a young man sitting on the floor between clothing racks, swaying. He is pale and drenched in sweat, mumbling. A medical alert bracelet on his wrist reads DIABETIC. One patient.",
+      appearance:"He looks sweaty and confused, swaying where he sits, mumbling words that do not connect.",
+      avpu:"He responds to your voice but answers nonsense - Verbal on AVPU. He can follow a simple command ('squeeze my hand').",
+      chief:"He cannot tell you. The bracelet says DIABETIC. A coworker says he skipped lunch and was 'fine an hour ago.'",
+      airway:"Airway is patent. He is swallowing and managing his own saliva.",
+      breathing:"Rate 20, unlabored.",
+      circulation:"Radial pulse 118, strong. Skin pale, cool, and VERY sweaty. No bleeding.",
+      opqrst:"He cannot give a history. Rapid onset over the last hour per the coworker. No complaint of pain.",
+      sample:"Allergies: unknown. Medications: insulin, per the bracelet and a pen in his bag. History: diabetes. Last oral intake: nothing since breakfast per coworker. Events: worked through lunch, then 'started acting drunk.'",
+      physical:"No trauma. He is diaphoretic and trembling. No odor of alcohol. Moves all limbs.",
+      vitals:{bp:"118/74", hr:"118", rr:"20", spo2:"98% on room air", skin:"pale, cool, soaked with sweat", pupils:"equal and reactive", bgl:"42 mg/dL - critically low"},
+      patients:"One patient.", resources:"ALS available if he cannot take oral glucose safely.",
+      impression:["hypoglyc","low blood sugar","low sugar","insulin"],
+      keyIntervention:{patterns:["glucose","sugar","juice","sweet","oral glucose"], label:"Administers oral glucose (patient is awake enough to swallow)", response:"He follows commands and swallows on request, so you give a tube of oral glucose between his cheek and gum. Within about 10 minutes the sweating eases and he starts answering questions correctly: 'My sugar crashed. I took insulin and never ate.'"},
+      o2Response:"His SpO2 is 98% and breathing is easy. Oxygen is not the priority here - his brain needs sugar, and you keep monitoring his airway.",
+      reassessGood:"Repeat vitals after glucose: HR 88, RR 16, BP 122/78, repeat BGL 88 mg/dL. He is now Alert x4 and can tell you his history. Offer him a snack and transport per protocol.",
+      reassessBad:"Repeat vitals: HR 124, repeat BGL 38 mg/dL. He is getting harder to wake and is starting to lose the ability to swallow safely - the window for oral glucose is closing. ALS now.",
+      extra:[
+        {patterns:["glucometer","bgl","blood sugar","blood glucose","sugar level","check sugar"], response:"You check his blood glucose: 42 mg/dL. Critically low (normal roughly 70-140). This confirms hypoglycemia."},
+        {patterns:["bracelet","medical alert"], response:"The bracelet reads: TYPE 1 DIABETIC - INSULIN DEPENDENT."},
+        {patterns:["coworker","witness","shop"], response:"The coworker confirms: no alcohol, no drugs, skipped lunch, injected insulin at noon 'like always.' Classic insulin-without-food overdose."}
+      ],
+      dangerous:[
+        {patterns:["insulin"], response:"Insulin would drive his blood sugar even lower - this can kill him. Hypoglycemia needs sugar, never more insulin."},
+        {patterns:["food|meal","sandwich"], response:"A full meal is too slow and too much to manage while he is altered - oral glucose paste first (it absorbs fast and is controllable), then a snack once he is fully alert."}
+      ]
+    },
+    {
+      id:"anaphylaxis", cat:"Allergic Reaction", title:"Bee sting reaction",
+      dispatch:"Dispatch: Medic 12, respond to Gan Sacher (park), main lawn, for a 19-year-old female with an allergic reaction to a bee sting. Time out 16:20.",
+      noi:"A 19-year-old female, allergic reaction. Ask about airway involvement - that changes everything.",
+      arrival:"Friends wave you over. A young woman sits on the grass scratching her arms, which are covered in raised red welts. You can hear a faint whistling sound when she breathes. One patient.",
+      appearance:"She is covered in hives, anxious, and her lips look slightly swollen. You hear an audible wheeze.",
+      avpu:"Alert and oriented x4, very frightened.",
+      chief:"'A bee stung my neck ten minutes ago. I'm allergic - my EpiPen is in my bag!' Her voice sounds slightly hoarse.",
+      airway:"Hoarse voice and mild lip/tongue swelling - early airway involvement. This can close off fast.",
+      breathing:"Rate 26 with an audible expiratory wheeze. Lung sounds: wheezes throughout, reduced air entry.",
+      circulation:"Radial pulse 124, weak and rapid. Skin red and blotchy with widespread hives, warm. No bleeding.",
+      opqrst:"Onset within minutes of the sting. Symptoms spreading fast: itching everywhere, throat 'feels tight,' chest feels heavy.",
+      sample:"Allergies: bee stings (previous reaction required an ER visit). Medications: carries a prescribed epinephrine auto-injector (adult, 0.3 mg). History: asthma. Last ate an hour ago. Events: stung on the neck while picnicking.",
+      physical:"Widespread raised hives on arms, chest, and neck. Swelling of lips and tongue starting. Stinger visible on the neck - scrape it away, do not pinch it.",
+      vitals:{bp:"86/54", hr:"124, weak", rr:"26, wheezing", spo2:"92% on room air", skin:"red, blotchy, hives", pupils:"equal and reactive", bgl:null},
+      patients:"One patient.", resources:"ALS backup available - request it now; anaphylaxis can crash quickly.",
+      impression:["anaphylax","allergic","bee sting"],
+      keyIntervention:{patterns:["epi","epinephrine","adrenaline","auto.?inject","epipen","pen"], label:"Assists with the patient's epinephrine auto-injector", response:"You retrieve HER prescribed EpiPen, confirm it, and assist her to inject 0.3 mg into her lateral thigh (through clothing is acceptable in an emergency). Within a few minutes the wheezing eases and her voice sounds clearer. Per protocol you prepare for a second dose and ALS intercept."},
+      o2Response:"You administer oxygen by non-rebreather at 15 L/min. Her SpO2 climbs and the wheezing slowly quiets, especially after the epinephrine.",
+      reassessGood:"Repeat vitals after epi and O2: BP 100/62, HR 108, RR 20 with less wheeze, SpO2 97%. Hives still present but she feels her throat 'opening up.' Continue to monitor - a second wave (biphasic reaction) is possible, so she still goes to the hospital.",
+      reassessBad:"Repeat vitals: BP 78/48, HR 132, RR 30 with loud wheezing, SpO2 88%. Her tongue is more swollen and her voice is fainter. Without epinephrine she is heading toward complete obstruction and shock - act now.",
+      extra:[
+        {patterns:["stinger","sting site"], response:"The stinger is still in the skin of her neck. You scrape it away sideways with the edge of a card - pinching the sac injects more venom."},
+        {patterns:["bag","purse","medication","epipen location"], response:"Her friend hands you the bag: inside is a prescribed epinephrine auto-injector (0.3 mg, in date) with her name on the label."},
+        {patterns:["second dose","repeat"], response:"Protocols typically allow a second epinephrine dose after 5-15 minutes if symptoms persist and ALS is not there yet. Her current improvement makes it unnecessary for now."}
+      ],
+      dangerous:[
+        {patterns:["wait","watch (her|it)","see (how|if)"], response:"Waiting with anaphylaxis is how patients die - the airway can close without warning and her BP is already 86/54. Epinephrine now, transport now."},
+        {patterns:["lay (her|the patient) (down|flat)","legs up"], response:"With breathing difficulty she will not tolerate lying flat. Position of comfort - usually sitting - while managing the shock side with rapid transport."}
+      ]
+    },
+    {
+      id:"gibleed", cat:"GI/GU", title:"Vomiting blood",
+      dispatch:"Dispatch: Medic 12, respond to 28 Shammai Street, apartment 6, for a 55-year-old female vomiting. Time out 11:09.",
+      noi:"A 55-year-old female vomiting - ask what it looks like. Blood changes this call completely.",
+      arrival:"Her husband lets you in. A woman sits on the bathroom floor next to the toilet. The bowl contains a large amount of bright red blood. She is pale and gripping her upper abdomen. One patient.",
+      appearance:"She appears exhausted and very pale, holding her stomach, with blood on her chin and clothing.",
+      avpu:"Alert and oriented x4, weak and scared. She says she feels dizzy when she moves.",
+      chief:"'My stomach has burned for weeks. An hour ago I started throwing up blood.'",
+      airway:"Airway patent. Active vomiting has paused, but she may vomit again - keep suction ready.",
+      breathing:"Rate 24, unlabored.",
+      circulation:"Radial pulse 120, weak and thready. Skin pale, cool, and moist. No external bleeding.",
+      opqrst:"Burning upper abdominal pain for 2 weeks, worse after meals. Vomiting started an hour ago - three episodes, all bright red blood. Pain 6/10, burning, does not radiate. Also: black, tarry stools for 3 days.",
+      sample:"Allergies: none. Medications: takes ibuprofen almost daily for back pain, for months. History: 'stomach ulcers run in the family,' never checked. Last ate this morning. Events: pain escalated today, then vomiting blood.",
+      physical:"Upper abdomen tender with guarding. No distension yet. Dizzy and pale. (Daily NSAID use + burning pain + vomiting blood = classic bleeding ulcer picture.)",
+      vitals:{bp:"92/58", hr:"120, weak", rr:"24", spo2:"96% on room air", skin:"pale, cool, moist", pupils:"equal and reactive", bgl:null},
+      patients:"One patient.", resources:"ALS intercept is reasonable - she may need fluids and blood.",
+      impression:["gi bleed","ulcer","internal bleeding","hematem","shock"],
+      keyIntervention:{patterns:["shock","blanket","warm","oxygen","treat for shock","position"], label:"Treats for shock: oxygen, warmth, rapid transport, nothing by mouth", response:"You treat for shock: high-flow oxygen, blanket for warmth, suction ready for further vomiting, and rapid transport with nothing by mouth. Her vital signs say she is bleeding internally even though her numbers have not crashed yet."},
+      o2Response:"You apply a non-rebreather at 15 L/min and keep her warm.",
+      reassessGood:"Repeat vitals: BP 94/60, HR 116, RR 22, SpO2 98% on O2. No further vomiting en route. She remains pale and weak - blood loss does not fix itself; hospital is the treatment.",
+      reassessBad:"Repeat vitals: BP 84/50, HR 128. She vomits another 200 mL of bright red blood into the basin you were holding ready. She is circling the drain - rapid transport is her only real treatment.",
+      extra:[
+        {patterns:["stool","black","tarry"], response:"Black, tarry stools (melena) for 3 days mean older blood digested from higher in the GI tract - she has been bleeding for days, not hours."},
+        {patterns:["ibuprofen","nsaid","painkiller"], response:"Months of daily ibuprofen is a classic cause of bleeding ulcers. Document it for the hospital."},
+        {patterns:["husband","family"], response:"Her husband confirms the vomiting episodes and begs you to 'give her something for the pain.' Pain medication is outside BLS scope - your treatment is oxygen, positioning, and speed."}
+      ],
+      dangerous:[
+        {patterns:["water","drink","food","tea"], response:"Nothing by mouth with an active GI bleed - she may need emergency endoscopy or surgery, and vomiting can restart bleeding."},
+        {patterns:["aspirin"], response:"Aspirin thins the blood - the exact wrong move for a patient actively bleeding internally."}
+      ]
+    },
+    {
+      id:"obdelivery", cat:"OB", title:"Imminent delivery",
+      dispatch:"Dispatch: Medic 12, respond to 5 Rachel Imenu Street, apartment 2, for a 26-year-old female in labor. Time out 05:48.",
+      noi:"A 26-year-old female in labor.",
+      arrival:"Her partner opens the door in a panic. She is on the living room floor on towels, breathing hard through a contraction. One patient (plus one on the way).",
+      appearance:"She is in obvious active labor - sweating, breathing hard, bracing through contractions about 2 minutes apart.",
+      avpu:"Alert and oriented x4, focused on her contractions.",
+      chief:"'The baby is coming NOW. I need to push.' She is 38 weeks, second pregnancy.",
+      airway:"Patent - she is talking and breathing through contractions.",
+      breathing:"Rate 24-28 during contractions, settling between them. Effective.",
+      circulation:"Radial pulse 110, strong. Skin warm and moist from exertion. No abnormal bleeding.",
+      opqrst:"Contractions started 3 hours ago, now every 2 minutes, lasting about a minute, strong. Water broke 20 minutes ago - fluid was clear. Strong urge to push.",
+      sample:"Allergies: none. Medications: prenatal vitamins. History: one previous uncomplicated vaginal delivery, no problems this pregnancy per her clinic card. Last ate 6 hours ago. Events: labor progressed much faster than her first.",
+      physical:"Abdomen: contractions are strong and frequent. With contractions under 2 minutes apart, ruptured membranes, and an urge to push, you check for crowning per protocol - the baby's head is visible during contractions. Delivery is imminent on scene.",
+      vitals:{bp:"118/76", hr:"110", rr:"24 between contractions", spo2:"99% on room air", skin:"warm, moist", pupils:"equal and reactive", bgl:null},
+      patients:"One patient now - potentially two very soon.", resources:"A second crew and ALS are en route, 10 minutes out - the baby may arrive first.",
+      impression:["labor","deliver","birth","obstetric"],
+      keyIntervention:{patterns:["deliver","crowning","push","birth kit","ob kit","prepare (for )?deliver","gloves","towels","clamp"], label:"Recognizes imminent delivery and prepares to deliver on scene", response:"You glove up, open the OB kit, and support the head as it delivers during the next contraction. You check the cord is not around the neck, guide the shoulders out, and the rest of the baby follows - a girl. You dry her, warm her, and she cries and pinks up immediately. Cord clamped and cut per protocol. Applause from the partner."},
+      o2Response:"Her SpO2 is 99% - oxygen is not indicated for her. Your focus is on a clean field, warmth for the newborn, and being ready for the delivery.",
+      reassessGood:"After delivery: Mom - BP 122/78, HR 104, moderate normal bleeding controlled with a pad, uterus firming with fundal massage per protocol. Baby - warm, pink, crying, HR about 140, breathing well, skin-to-skin with mom. Deliver the placenta per protocol and transport both.",
+      reassessBad:"Contractions are now 90 seconds apart and she cannot stop pushing - the baby is coming whether you are ready or not. Prepare NOW: gloves, OB kit, towels, bulb syringe, clamps.",
+      extra:[
+        {patterns:["contractions","timer","timing"], response:"Her partner's phone timer shows contractions every 2 minutes, each lasting about 60 seconds. Delivery is close."},
+        {patterns:["water broke","fluid","membrane"], response:"Membranes ruptured 20 minutes ago; fluid was CLEAR. (Green/brown fluid - meconium - would mean preparing to suction and possibly stimulate the newborn aggressively.)"},
+        {patterns:["transport","drive","hospital"], response:"With crowning and an urge to push, moving her now means delivering in the ambulance stairwell. Field delivery, then transport both. (Follow your local protocol.)"}
+      ],
+      dangerous:[
+        {patterns:["hold (her|the baby|legs)","cross (her )?legs","stop (her |the )?(push|baby)"], response:"Never try to stop or delay a delivery by holding legs together or restraining the baby - it injures the baby's head and the mother. Support the delivery instead."},
+        {patterns:["pull (the )?(baby|cord)"], response:"Never pull on the baby or the cord. Support and guide only - traction tears tissue and can rupture the cord."}
+      ]
+    },
+    {
+      id:"overdose", cat:"Toxicology", title:"Unresponsive - possible overdose",
+      dispatch:"Dispatch: Medic 12, respond to the public restrooms at Liberty Bell Park for an unresponsive male. Police en route. Time out 21:30.",
+      noi:"Unresponsive male in a public restroom - scene safety first: needles, bystanders, police.",
+      arrival:"Police are on scene and wave you in - it is safe. A man in his 40s lies on the floor on his back. An empty pill bottle and a syringe lie near him. One patient.",
+      appearance:"He is motionless on his back with bluish lips and vomit on his shirt. He looks dead at first glance.",
+      avpu:"He does not respond to your voice. He groans and withdraws slightly to a firm sternal rub - responds to Painful only.",
+      chief:"Unknown - no one can tell you what happened. The scene tells the story: pill bottle (an opioid painkiller), syringe.",
+      airway:"Snoring, gurgling respirations with vomit in the mouth. You suction the mouth clear and insert an OPA - he has no gag reflex.",
+      breathing:"Rate 4 per minute and shallow - critically inadequate. Cyanosis around the lips and fingertips.",
+      circulation:"Radial pulse 54, weak but present. Skin cool and bluish. No bleeding.",
+      opqrst:"No history available. Police found no ID on him.",
+      sample:"Unknown. Pill bottle label: oxycodone, prescribed to a different name.",
+      physical:"Pinpoint pupils. Needle track marks on the left arm. No signs of trauma. Cyanotic.",
+      vitals:{bp:"90/60", hr:"54, weak", rr:"4 and shallow - inadequate", spo2:"82% - dangerously low", skin:"cool, cyanotic", pupils:"pinpoint", bgl:null},
+      patients:"One patient.", resources:"ALS en route, 6 minutes.",
+      impression:["overdose","opioid","narcotic","od"],
+      keyIntervention:{patterns:["bvm","ventilat","bag (him|the patient)","breathe for","assist (his |the )?breath"], label:"Ventilates with BVM - the lifesaving step in opioid overdose", response:"You begin BVM ventilations with 100% oxygen, one breath every 6 seconds, watching for chest rise. Within 2 minutes his SpO2 climbs from 82% to 96% and the blue fades from his lips. THIS is the treatment that keeps him alive."},
+      o2Response:"A mask alone cannot help a patient breathing 4 times a minute - he needs to be VENTILATED with a BVM. (Oxygen by mask is for patients breathing adequately on their own.)",
+      reassessGood:"Repeat vitals while ventilating: HR 66, BP 96/64, SpO2 96% with BVM. If you gave naloxone per protocol: he begins breathing on his own at 10/min and starts to wake - keep the airway ready, opioid patients often wake agitated, and the naloxone can wear off before the opioid does.",
+      reassessBad:"Repeat vitals without ventilation: HR 48 and slowing, SpO2 74%, still breathing 4/min. His heart is following his breathing toward arrest - ventilate NOW.",
+      extra:[
+        {patterns:["narcan","naloxone"], response:"After ventilations are established, you administer naloxone intranasally per protocol. Continue ventilating - naloxone takes minutes to work and is never a substitute for breathing for the patient."},
+        {patterns:["police","bystander","witness"], response:"Police found him like this about 5 minutes ago and called immediately. No witnesses to what he took or when."},
+        {patterns:["pill bottle","bottle","needle","syringe"], response:"The bottle label reads oxycodone (an opioid) prescribed to someone else, and the syringe supports opioid use. Pinpoint pupils + slow breathing + scene evidence = opioid overdose. Police take the items as evidence."}
+      ],
+      dangerous:[
+        {patterns:["stimulant","smelling salts","cold water","ice"], response:"Folk remedies waste time and do nothing for respiratory failure. He needs ventilation and possibly naloxone - not a cold shower."},
+        {patterns:["induce vomiting","make him vomit","finger"], response:"Never induce vomiting in a patient with a decreased level of consciousness - aspiration can kill him."}
+      ]
+    }
+  ]
+};
+
+/* ============================================================
+   APP ENGINE - no need to edit below this line
+   ============================================================ */
+const LS_KEY = "emtStudyPartnerV1";
+function loadStore(){
+  try{ const s = JSON.parse(localStorage.getItem(LS_KEY)); if(s && typeof s==="object") return s; }catch(e){}
+  return {dark:null, quiz:{}, scenLog:[]};
+}
+function saveStore(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(store)); }catch(e){} }
+let store = loadStore();
+
+function applyTheme(){
+  const dark = store.dark === null ? window.matchMedia("(prefers-color-scheme: dark)").matches : store.dark;
+  document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+  document.getElementById("themeBtn").innerHTML = dark ? "&#9788;" : "&#9790;";
+}
+document.getElementById("themeBtn").addEventListener("click", function(){
+  const nowDark = document.documentElement.getAttribute("data-theme") === "dark";
+  store.dark = !nowDark; saveStore(); applyTheme();
+});
+
+const VIEWS = [
+  ["scen","Scenarios"],["quiz","Quiz"],["flash","Flashcards"],["skills","Skill Sheets"],["dash","Progress"],["ref","Reference"]
+];
+let view = "scen";
+function renderNav(){
+  document.getElementById("nav").innerHTML = VIEWS.map(function(v){
+    return '<button class="'+(view===v[0]?"active":"")+'" onclick="go(\''+v[0]+'\')">'+v[1]+'</button>';
+  }).join("");
+}
+function go(v){ view=v; renderNav(); render(); window.scrollTo(0,0); }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+/* ----- scenario engine ----- */
+const rx = function(s){ return new RegExp(s, "i"); };
+let S = null;
+
+function buildFindings(sc){
+  const F = [];
+  const add = function(id, tags, pats, resp, extra){ F.push(Object.assign({id:id, tags:tags, pats:pats, resp:resp}, extra||{})); };
+  add("arrive", [], ["arrive","on scene","approach","walk (up|in|to)","enter","what do i see","look around"], sc.arrival);
+  add("ppe", ["ppe"], ["\\bppe\\b","\\bbsi\\b","glove","precaution"], "You glove up and take standard body substance isolation precautions.");
+  add("scene", ["scene"], ["scene (safe|safety|size)","is the scene","size.?up","hazard","danger","safe\\?"], "You scan the scene carefully: no hazards to you, your crew, or the patient. The scene is safe to enter.");
+  add("noi", ["noi"], ["nature of (the )?illness","\\bnoi\\b","what.*(call|dispatch)","mechanism"], sc.noi);
+  add("npat", ["npat"], ["how many patient","number of patient","any (other|more) patient","anyone else","other patient"], sc.patients);
+  add("res", ["res"], ["\\bals\\b","advanced life","backup","more help","additional (resource|help|unit|crew)","paramedic","request (a|an|more)"], sc.resources);
+  add("cspi", ["cspi"], ["c.?spine","spinal","neck (injur|stab|hold)","immobil","stabili[sz]e (the )?(head|neck|spine)"], sc.cspine || "You consider spinal stabilization. Nothing in this presentation suggests a spinal injury, so you stay aware but full immobilization is not indicated.");
+  add("imp", ["imp"], ["general impression","how does (he|she|the patient|patient) look","appearance","first (look|impression)"], sc.appearance);
+  add("avpu", ["avpu"], ["\\bavpu\\b","responsiv","alert","conscious","mental status","oriented","wake (him|her|them|patient)","level of"], sc.avpu);
+  add("chief", ["chief"], ["chief (complaint|concern)","what.{0,4}wrong","what happened","what is going on","why did you call"], sc.chief);
+  add("air", ["air"], ["airway"], sc.airway);
+  add("bre", ["bre"], ["breath","lung","auscult","respirat"], sc.breathing);
+  add("cir", ["cir"], ["pulse","circulation","bleed","skin (color|temp|condition)"], sc.circulation);
+  add("prio", ["prio"], ["transport","priority","load and go","hospital","take (him|her|the patient|them)","decision"], "You decide on transport and communicate your priority to your partner. (Some calls want this decision FAST - the clock matters.)");
+  add("opqrst", ["opqrst"], ["opqrst","onset","provok","quality","radiat","severity","scale","pain (scale|score|0|10)","when did (it|this|the pain) start","how long"], sc.opqrst);
+  add("sample", ["sample"], ["\\bsample\\b","allerg","medication","medical history","past medical","last (oral|ate|meal|intake)","events","history"], sc.sample);
+  add("phys", ["phys"], ["physical exam","focused exam","secondary","inspect","palpat","dcap","examine","look (him|her|the patient) over","head to toe"], sc.physical);
+  const v = sc.vitals;
+  const vFull = "Baseline vitals: BP "+v.bp+" | Pulse "+v.hr+" | Resp "+v.rr+" | SpO2 "+v.spo2+" | Skin: "+v.skin+" | Pupils: "+v.pupils+(v.bgl ? " | Blood glucose: "+v.bgl : "");
+  add("vitals", ["vitals","diag"], ["vital"], vFull, {also:["bp","hr","rr","spo2","pupils","skin","bgl"]});
+  add("bp", ["vitals"], ["blood pressure","\\bbp\\b"], "Blood pressure: "+v.bp);
+  add("hr", ["vitals"], ["heart rate","check (a |the )?pulse","radial pulse"], "Pulse: "+v.hr);
+  add("rr", ["vitals"], ["resp(iratory)? rate","count (the )?resp","rate of breath"], "Respiratory rate: "+v.rr);
+  add("spo2", ["vitals","diag"], ["spo2","oxygen sat","pulse ox","saturation"], "SpO2: "+v.spo2);
+  add("pupils", ["diag"], ["pupil"], "Pupils: "+v.pupils);
+  add("skin", ["vitals"], ["\\bskin\\b"], "Skin: "+v.skin);
+  add("bgl", ["diag"], ["blood (sugar|glucose)","\\bbgl\\b","glucometer","sugar level","finger ?stick"], v.bgl ? "Blood glucose: "+v.bgl : "You check a blood glucose - it is not indicated for this presentation and comes back within normal limits.");
+  add("o2", ["o2"], ["oxygen","\\bo2\\b","non.?rebreather","nasal cannula","cannula","\\bnrm\\b","high.?flow"], sc.o2Response, {effect:function(st){st.treated=true;}});
+  add("interv", ["interv"], sc.keyIntervention.patterns, sc.keyIntervention.response, {effect:function(st){st.treated=true;}});
+  add("reassess", ["ra1","ra2","ra3","ongoing"], ["reassess","recheck","re-check","repeat (the )?vital","check (him|her|the patient) again","again"], function(st){ return st.treated ? sc.reassessGood : sc.reassessBad; });
+  add("report", ["report"], ["\\breport\\b","hand ?off","radio","notify","call (the )?hospital","transfer (of )?care","patch"], "You give a clear, structured radio report and hand off: patient, chief complaint, history, vitals, findings, treatment given, and response.");
+  add("fimp", ["fimp"], ["field impression","i think","i suspect","probably","sounds like","my impression","diagnos"], "You state your field impression.", {needsImpression:true});
+  (sc.extra||[]).forEach(function(x,i){ add("extra"+i, [], x.patterns, x.response); });
+  return F;
+}
+
+function startScenario(id){
+  const pool = id ? CONTENT.scenarios.filter(function(s){return s.id===id;}) : CONTENT.scenarios;
+  const sc = pool[Math.floor(Math.random()*pool.length)];
+  S = {sc:sc, findings:buildFindings(sc), revealed:{}, tags:{}, treated:false,
+       dangerousHit:[], log:[], finished:false, impressionFound:false, result:null};
+  render();
+}
+
+function scenInput(ev){
+  ev.preventDefault();
+  const inp = document.getElementById("scenIn");
+  const text = inp.value.trim();
+  if(!text || !S || S.finished) return false;
+  inp.value = "";
+  const low = text.toLowerCase();
+  const out = [];
+  if(S.sc.impression.some(function(k){ return low.indexOf(k) !== -1; })){ S.impressionFound = true; S.tags["fimp"] = true; }
+  let anyNew = false, anyOld = false;
+  S.findings.forEach(function(f){
+    const hit = f.pats.some(function(p){ return rx(p).test(low); });
+    if(!hit) return;
+    if(f.needsImpression && !S.impressionFound){
+      if(!S.revealed[f.id]){ out.push("What do you think it is? State your field impression - name the condition you suspect."); S.revealed[f.id]=true; anyNew=true; }
+      return;
+    }
+    if(S.revealed[f.id]){ anyOld = true; return; }
+    S.revealed[f.id] = true; anyNew = true;
+    (f.also||[]).forEach(function(a){ S.revealed[a]=true; });
+    f.tags.forEach(function(t){ S.tags[t]=true; });
+    if(f.effect) f.effect(S);
+    out.push(typeof f.resp === "function" ? f.resp(S) : f.resp);
+  });
+  (S.sc.dangerous||[]).forEach(function(d){
+    if(d.patterns.some(function(p){ return rx(p).test(low); })){
+      out.push("DANGEROUS / INAPPROPRIATE: " + d.response);
+      if(S.dangerousHit.indexOf(d.response) === -1) S.dangerousHit.push(d.response);
+    }
+  });
+  if(!anyNew && !out.length) out.push(anyOld ? "You already have that information." : "That reveals nothing new.");
+  S.log.push({you:text, found:out});
+  renderScenLog();
+  return false;
+}
+
+const SECTIONS = [
+  {name:"Scene Size-Up", items:[["ppe","Takes/verbalizes PPE/BSI"],["scene","Determines scene safety"],["noi","Determines nature of illness"],["npat","Number of patients"],["res","Requests additional resources as needed"],["cspi","Considers spinal stabilization"]]},
+  {name:"Primary Survey", items:[["imp","General impression"],["avpu","Responsiveness (AVPU)"],["chief","Chief complaint / life threats"],["air","Airway"],["bre","Breathing"],["cir","Circulation"],["prio","Transport priority decision"]]},
+  {name:"History", items:[["opqrst","OPQRST / history of present illness",4],["sample","SAMPLE history",4]]},
+  {name:"Secondary Assessment", items:[["phys","Focused physical exam",2],["vitals","Baseline vital signs",4],["diag","Diagnostics as indicated (SpO2, pupils, BGL)",2]]},
+  {name:"Impression & Interventions", items:[["fimp","Appropriate field impression",2],["o2","Oxygen as indicated",2],["interv","Correct intervention / medication assist",2],["nodanger","Avoids dangerous interventions",2]]},
+  {name:"Reassessment", items:[["ra1","Repeats primary survey",1],["ra2","Repeats vital signs",1],["ra3","Re-evaluates interventions",1],["ongoing","Ongoing assessment en route",1]]},
+  {name:"Report", items:[["report","Verbal report / handoff",1]]}
+];
+
+function gradeScenario(){
+  if(!S || S.finished) return;
+  S.finished = true;
+  const rows = []; let total = 0; const missed = [];
+  SECTIONS.forEach(function(sec){
+    let got = 0, max = 0;
+    sec.items.forEach(function(it){
+      const pts = it[2] || 1; max += pts;
+      let ok;
+      if(it[0] === "nodanger") ok = S.dangerousHit.length === 0;
+      else ok = !!S.tags[it[0]];
+      if(ok){ got += pts; } else { missed.push(sec.name + ": " + it[1]); }
+    });
+    total += got;
+    rows.push({name:sec.name, got:got, max:max});
+  });
+  const crits = [];
+  if(!S.tags["ppe"]) crits.push("Did not take or verbalize PPE/BSI precautions");
+  if(!S.tags["scene"]) crits.push("Did not determine scene safety");
+  if(!(S.tags["air"] && S.tags["bre"] && S.tags["cir"])) crits.push("Did not assess airway, breathing, AND circulation");
+  if(!S.tags["interv"]) crits.push("Did not perform the key intervention: " + S.sc.keyIntervention.label);
+  if(S.dangerousHit.length) crits.push("Performed a dangerous or inappropriate intervention");
+  if(!S.tags["ra1"]) crits.push("Did not reassess the patient");
+  S.result = {rows:rows, total:total, missed:missed, crits:crits, date:Date.now()};
+  store.scenLog.unshift({d:Date.now(), id:S.sc.id, title:S.sc.title, score:total, crits:crits.length});
+  if(store.scenLog.length > 60) store.scenLog.length = 60;
+  saveStore();
+  render();
+}
+
+/* ----- quiz engine ----- */
+let Q = null;
+function startQuiz(topic){
+  const qs = CONTENT.quiz[topic].questions.slice();
+  for(let i=qs.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const t=qs[i]; qs[i]=qs[j]; qs[j]=t; }
+  Q = {topic:topic, qs:qs, i:0, right:0, answered:false, picked:null, done:false};
+  view="quiz"; renderNav(); render();
+}
+function answerQuiz(idx){
+  if(!Q || Q.answered) return;
+  Q.answered = true;
+  Q.picked = idx;
+  const q = Q.qs[Q.i];
+  if(idx === q.answer) Q.right++;
+  const t = store.quiz[Q.topic] || (store.quiz[Q.topic] = {c:0, t:0});
+  t.t++; if(idx === q.answer) t.c++;
+  saveStore();
+  render();
+}
+function nextQuestion(){ Q.i++; Q.answered=false; Q.picked=null; if(Q.i >= Q.qs.length){ Q.done=true; } render(); }
+
+/* ----- flashcards ----- */
+let FC = {i:0, flipped:false, topic:"all", order:null};
+function fcList(){
+  const cards = FC.topic==="all" ? CONTENT.flashcards : CONTENT.flashcards.filter(function(c){return c.topic===FC.topic;});
+  if(!FC.order || FC.order.length !== cards.length){ FC.order = cards.map(function(_,i){return i;}); }
+  return cards;
+}
+function fcShuffle(){ const c=fcList(); FC.order = c.map(function(_,i){return i;});
+  for(let i=FC.order.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const t=FC.order[i]; FC.order[i]=FC.order[j]; FC.order[j]=t; }
+  FC.i=0; FC.flipped=false; render(); }
+
+/* ----- skill sheets ----- */
+let SK = null;
+function openSheet(id){
+  const sheet = CONTENT.skillsheets.find(function(s){return s.id===id;});
+  SK = {sheet:sheet, checked:{}, graded:false};
+  render();
+}
+function toggleCheck(ix){ if(SK.checked[ix]) delete SK.checked[ix]; else SK.checked[ix]=true; render(); }
+
+/* ----- renderers ----- */
+function render(){
+  const app = document.getElementById("app");
+  if(view==="scen") app.innerHTML = S ? renderScenario() : renderScenHome();
+  else if(view==="quiz") app.innerHTML = Q ? renderQuiz() : renderQuizHome();
+  else if(view==="flash") app.innerHTML = renderFlash();
+  else if(view==="skills") app.innerHTML = SK ? renderSheet() : renderSheetHome();
+  else if(view==="dash") app.innerHTML = renderDash();
+  else if(view==="ref") app.innerHTML = renderRef();
+  if(view==="scen" && S && !S.finished) renderScenLog();
+}
+
+function renderScenHome(){
+  const cats = [];
+  CONTENT.scenarios.forEach(function(s){ if(cats.indexOf(s.cat)===-1) cats.push(s.cat); });
+  return '<div class="card"><h2>Scenario Practice</h2>'
+  + '<p class="muted">You get the dispatch first. Type what you do - "check airway", "blood pressure", "OPQRST", "give oxygen" - and findings appear only when you ask. No hints. When you are done, tap <b>Finish &amp; grade</b> for a 42-point NREMT-style score with critical criteria.</p>'
+  + '<button class="btn block" onclick="startScenario()">Random scenario</button>'
+  + '<h3>Or pick a category</h3><div class="scenario-pick">'
+  + cats.map(function(c){ const id=CONTENT.scenarios.find(function(s){return s.cat===c;}).id; return '<button class="chip" onclick="startScenario(\''+id+'\')">'+esc(c)+'</button>'; }).join("")
+  + '</div></div>'
+  + '<div class="card"><h3>How grading works</h3><p class="muted">Modeled on the NREMT Patient Assessment/Management - Medical sheet: Scene Size-Up (6), Primary Survey (7), History (8), Secondary Assessment (8), Impression &amp; Interventions (8), Reassessment (4), Report (1) = 42 points. Miss a critical criterion - PPE, scene safety, ABCs, the key intervention, reassessment - or do something dangerous, and the station is a fail no matter the score. Always confirm against the official current sheet and your local protocol.</p></div>';
+}
+
+function renderScenario(){
+  if(S.finished && S.result) return renderResult();
+  return '<div class="card">'
+  + '<div class="muted">'+esc(S.sc.cat)+' scenario</div>'
+  + '<h2>'+esc(S.sc.title)+'</h2>'
+  + '<p><b>'+esc(S.sc.dispatch)+'</b></p>'
+  + '<div id="scenLog"></div>'
+  + '<form onsubmit="return scenInput(event)">'
+  + '<textarea id="scenIn" rows="2" placeholder="Type what you do or ask... (e.g. \'scene safe?\', \'check airway\', \'vitals\', \'SAMPLE history\', \'give oxygen\')" autocomplete="off"></textarea>'
+  + '<button class="btn" type="submit">Do it</button>'
+  + '<button class="btn danger" type="button" onclick="if(confirm(\'End this scenario and see your grade?\')) gradeScenario()">Finish &amp; grade</button>'
+  + '<button class="btn secondary" type="button" onclick="if(confirm(\'Abandon this scenario? It will not be graded.\')){S=null;render();}">Quit</button>'
+  + '</form></div>';
+}
+
+function renderScenLog(){
+  const el = document.getElementById("scenLog");
+  if(!el) return;
+  el.innerHTML = S.log.map(function(e){
+    return '<div class="log-entry"><div class="you">You: '+esc(e.you)+'</div>'
+      + e.found.map(function(f){ return '<div>'+esc(f)+'</div>'; }).join("") + '</div>';
+  }).join("");
+  const inp = document.getElementById("scenIn");
+  if(inp) inp.focus();
+}
+
+function renderResult(){
+  const r = S.result;
+  const failed = r.crits.length > 0;
+  return '<div class="card">'
+  + '<h2>Grade: '+esc(S.sc.title)+'</h2>'
+  + '<div class="score-big '+(failed?"bad":"good")+'">'+r.total+' / 42</div>'
+  + (failed ? '<div class="crit"><b>STATION FAILED - critical criteria:</b><ul class="missed-list">'+r.crits.map(function(c){return '<li>'+esc(c)+'</li>';}).join("")+'</ul></div>'
+            : '<div class="pass"><b>No critical criteria failed.</b> In the real exam the points decide it from here.</div>')
+  + '<h3>Points by section</h3>'
+  + '<table class="grade">'+r.rows.map(function(x){ return '<tr><td>'+x.name+'</td><td class="'+(x.got===x.max?"good":"warn")+'">'+x.got+' / '+x.max+'</td></tr>'; }).join("")+'</table>'
+  + (r.missed.length ? '<h3>Missed items</h3><ul class="missed-list">'+r.missed.map(function(m){return '<li>'+esc(m)+'</li>';}).join("")+'</ul>' : '<p class="good">No missed items - clean run.</p>')
+  + '<div style="margin-top:10px"><button class="btn" onclick="startScenario()">Another random scenario</button>'
+  + '<button class="btn secondary" onclick="startScenario(\''+S.sc.id+'\')">Retry this one</button>'
+  + '<button class="btn secondary" onclick="S=null;go(\'dash\')">See my progress</button></div>'
+  + '</div>';
+}
+
+function renderQuizHome(){
+  const topics = Object.keys(CONTENT.quiz);
+  let h = '<div class="card"><h2>Quiz</h2><p class="muted">Pick a topic. Every question comes with an explanation. Your per-topic scores are tracked on the Progress tab.</p>';
+  topics.forEach(function(t){
+    const st = store.quiz[t];
+    const pct = st && st.t ? Math.round(100*st.c/st.t) : null;
+    h += '<button class="btn block" onclick="startQuiz(\''+t+'\')">'+esc(CONTENT.quiz[t].name)
+      + (pct!==null ? ' <span class="pill '+(pct>=75?"ok":"no")+'">'+pct+'% ('+st.t+' answered)</span>' : "")
+      + '</button>';
+  });
+  return h + '</div>';
+}
+
+function renderQuiz(){
+  if(Q.done){
+    const pct = Math.round(100*Q.right/Q.qs.length);
+    return '<div class="card"><h2>'+esc(CONTENT.quiz[Q.topic].name)+' - done</h2>'
+    + '<div class="score-big '+(pct>=75?"good":"warn")+'">'+Q.right+' / '+Q.qs.length+' ('+pct+'%)</div>'
+    + '<button class="btn" onclick="startQuiz(\''+Q.topic+'\')">Retry topic</button>'
+    + '<button class="btn secondary" onclick="Q=null;render()">All topics</button>'
+    + '<button class="btn secondary" onclick="Q=null;go(\'dash\')">Progress</button></div>';
+  }
+  const q = Q.qs[Q.i];
+  let h = '<div class="card">'
+  + '<div class="muted">'+esc(CONTENT.quiz[Q.topic].name)+' - question '+(Q.i+1)+' of '+Q.qs.length+'</div>'
+  + '<h2 style="font-size:18px">'+esc(q.q)+'</h2>';
+  q.options.forEach(function(o,i){
+    let cls = "";
+    if(Q.answered){ if(i===q.answer) cls="correct"; else if(i===Q.picked) cls="wrong"; }
+    h += '<button class="q-option '+cls+'" '+(Q.answered?"disabled":"")+' onclick="answerQuiz('+i+')">'+esc(o)+'</button>';
+  });
+  if(Q.answered){
+    h += '<div class="explain"><b>'+(Q.picked===q.answer?"Correct. ":"Not quite. ")+'</b>'+esc(q.explain)+'</div>'
+      + '<button class="btn block" onclick="nextQuestion()">'+(Q.i+1===Q.qs.length?"See results":"Next question")+'</button>';
+  }
+  h += '<button class="btn secondary" onclick="if(confirm(\'Leave this quiz?\')){Q=null;render();}">Exit quiz</button></div>';
+  return h;
+}
+
+function renderFlash(){
+  const topics = ["all"];
+  CONTENT.flashcards.forEach(function(c){ if(topics.indexOf(c.topic)===-1) topics.push(c.topic); });
+  const cards = fcList();
+  if(!cards.length) return '<div class="card"><h2>Flashcards</h2><p>No cards in this topic.</p></div>';
+  if(FC.i >= cards.length) FC.i = 0;
+  const card = cards[FC.order[FC.i]];
+  let h = '<div class="card"><h2>Flashcards</h2><div>';
+  topics.forEach(function(t){
+    h += '<button class="chip '+(FC.topic===t?"on":"")+'" onclick="FC.topic=\''+t+'\';FC.order=null;FC.i=0;FC.flipped=false;render()">'+(t==="all"?"All":esc(t))+'</button>';
+  });
+  h += '</div>'
+  + '<div class="flashcard '+(FC.flipped?"flipped":"")+'" onclick="FC.flipped=!FC.flipped;render()">'
+  + '<div class="fc-inner">'
+  + '<div class="fc-face front"><div><div class="fc-topic">'+esc(card.topic)+'</div>'+esc(card.front)+'<div class="muted" style="margin-top:10px;font-size:13px">tap to flip</div></div></div>'
+  + '<div class="fc-face back"><div><div class="fc-topic">'+esc(card.topic)+'</div>'+esc(card.back)+'</div></div>'
+  + '</div></div>'
+  + '<div class="muted" style="text-align:center">Card '+(FC.i+1)+' of '+cards.length+'</div>'
+  + '<button class="btn secondary" onclick="FC.i=(FC.i-1+cards.length)%cards.length;FC.flipped=false;render()">Back</button>'
+  + '<button class="btn" onclick="FC.i=(FC.i+1)%cards.length;FC.flipped=false;render()">Next</button>'
+  + '<button class="btn secondary" onclick="fcShuffle()">Shuffle</button></div>';
+  return h;
+}
+
+function renderSheetHome(){
+  let h = '<div class="card"><h2>Skill Sheet Checklists</h2>'
+  + '<p class="muted">Practice each NREMT station out loud with a partner. Check every step as you perform it, then tap Grade. Items marked <span class="bad">CRITICAL</span> fail the station if missed.</p>';
+  CONTENT.skillsheets.forEach(function(s){
+    h += '<button class="btn block" onclick="openSheet(\''+s.id+'\')">'+esc(s.name)+'</button>';
+  });
+  return h + '</div>';
+}
+
+function renderSheet(){
+  const sh = SK.sheet;
+  const max = sh.items.reduce(function(a,i){return a+i.p;},0);
+  const got = sh.items.reduce(function(a,i,ix){ return a + (SK.checked[ix]? i.p:0); },0);
+  if(SK.graded){
+    const missedCrit = sh.items.filter(function(i,ix){ return i.crit && !SK.checked[ix]; });
+    const missed = sh.items.filter(function(i,ix){ return !SK.checked[ix]; });
+    return '<div class="card"><h2>'+esc(sh.name)+' - result</h2>'
+    + '<div class="score-big '+(missedCrit.length?"bad":"good")+'">'+got+' / '+max+'</div>'
+    + (missedCrit.length ? '<div class="crit"><b>CRITICAL criteria missed - station failed:</b><ul class="missed-list">'+missedCrit.map(function(i){return '<li>'+esc(i.t)+'</li>';}).join("")+'</ul></div>' : '<div class="pass"><b>No critical criteria missed.</b></div>')
+    + (missed.length ? '<h3>All unchecked items</h3><ul class="missed-list">'+missed.map(function(i){return '<li>'+esc(i.t)+(i.crit?' <span class="bad">(CRITICAL)</span>':"")+'</li>';}).join("")+'</ul>' : '<p class="good">Perfect run.</p>')
+    + '<button class="btn" onclick="openSheet(\''+sh.id+'\')">Practice again</button>'
+    + '<button class="btn secondary" onclick="SK=null;render()">All sheets</button></div>';
+  }
+  let h = '<div class="card"><h2>'+esc(sh.name)+'</h2>'
+  + '<p class="muted">Tap each step as you perform or verbalize it. Score: <b>'+got+'</b> / '+max+'</p>';
+  sh.items.forEach(function(it,ix){
+    h += '<div class="check-item '+(SK.checked[ix]?"done":"")+'" onclick="toggleCheck('+ix+')">'
+      + '<div class="box">'+(SK.checked[ix]?"&#10003;":"")+'</div>'
+      + '<div class="lbl">'+esc(it.t)+(it.crit?'<span class="critflag">CRITICAL - '+it.p+' pt'+(it.p>1?"s":"")+'</span>':'<span class="muted" style="font-size:12px">'+it.p+' pt'+(it.p>1?"s":"")+'</span>')+'</div></div>';
+  });
+  h += '<div style="margin-top:12px"><button class="btn" onclick="SK.graded=true;render()">Grade</button>'
+  + '<button class="btn secondary" onclick="openSheet(\''+sh.id+'\')">Reset</button>'
+  + '<button class="btn secondary" onclick="SK=null;render()">Back</button></div></div>';
+  return h;
+}
+
+function renderDash(){
+  const log = store.scenLog;
+  const avg = log.length ? Math.round(log.reduce(function(a,l){return a+l.score;},0)/log.length) : 0;
+  const topics = Object.keys(CONTENT.quiz);
+  let qC=0, qT=0;
+  topics.forEach(function(t){ const s=store.quiz[t]; if(s){ qC+=s.c; qT+=s.t; } });
+  const weak = topics.filter(function(t){ const s=store.quiz[t]; return s && s.t>=5 && s.c/s.t < 0.75; });
+  const spark = log.slice(0,12).reverse();
+  let h = '<div class="card"><h2>Your Progress</h2>'
+  + '<div class="hist-row"><span>Scenarios completed</span><b>'+log.length+'</b></div>'
+  + '<div class="hist-row"><span>Average scenario score</span><b>'+(log.length? avg+" / 42":"-")+'</b></div>'
+  + '<div class="hist-row"><span>Quiz questions answered</span><b>'+qT+' ('+(qT? Math.round(100*qC/qT):0)+'% correct)</b></div>';
+  if(spark.length){
+    h += '<h3>Scenario scores (recent)</h3><div class="spark">'
+      + spark.map(function(l){ return '<div style="height:'+Math.max(4,Math.round(100*l.score/42))+'%" title="'+l.score+'/42"></div>'; }).join("") + '</div>';
+  }
+  h += '</div><div class="card"><h3>Quiz by topic</h3>';
+  topics.forEach(function(t){
+    const s = store.quiz[t];
+    const pct = s && s.t ? Math.round(100*s.c/s.t) : null;
+    h += '<div style="margin-bottom:6px"><span style="font-size:14px">'+esc(CONTENT.quiz[t].name)+'</span> <span class="muted" style="font-size:13px">'+(pct===null?"not started":pct+"% ("+s.c+"/"+s.t+")")+'</span>'
+      + '<div class="bar"><div class="'+(pct!==null&&pct<75?"weak":"")+'" style="width:'+(pct||0)+'%"></div></div></div>';
+  });
+  h += '</div><div class="card"><h3>What to study next</h3>';
+  if(weak.length){
+    h += '<ul class="missed-list">' + weak.map(function(t){
+      const s=store.quiz[t];
+      return '<li><b>'+esc(CONTENT.quiz[t].name)+'</b> - '+Math.round(100*s.c/s.t)+'% correct. Re-read that chapter, run the flashcards, then retake the quiz. <button class="chip" onclick="startQuiz(\''+t+'\')">Quiz now</button></li>';
+    }).join("") + '</ul>';
+  } else {
+    h += '<p class="muted">'+(qT>=10 ? "No weak areas right now. Keep the streak - run a random scenario to stay sharp." : "Take a few quizzes (at least 5 questions in a topic) and your weak areas will show up here.")+'</p>';
+  }
+  h += '<button class="btn" onclick="startScenario();view=\'scen\';renderNav();">Random scenario</button></div>';
+  if(log.length){
+    h += '<div class="card"><h3>Recent scenarios</h3>'
+      + log.slice(0,10).map(function(l){
+          return '<div class="hist-row"><span>'+esc(l.title)+' <span class="muted">'+new Date(l.d).toLocaleDateString()+'</span></span><b class="'+(l.crits?"bad":"good")+'">'+l.score+'/42'+(l.crits?" (crit fail)":"")+'</b></div>';
+        }).join("") + '</div>';
+  }
+  h += '<div class="card"><button class="btn danger" onclick="if(confirm(\'Erase ALL saved progress on this device?\')){store={dark:store.dark,quiz:{},scenLog:[]};saveStore();render();}">Reset all progress</button></div>';
+  return h;
+}
+
+function renderRef(){
+  let h = '<div class="card"><h2>Quick Reference</h2>';
+  CONTENT.reference.forEach(function(r){
+    h += '<details><summary>'+esc(r.title)+'</summary><div class="inner">'+r.body+'</div></details>';
+  });
+  h += '</div><div class="card"><h2>Medications in EMT scope</h2>'
+  + '<p class="muted">What an EMT may carry or assist with varies by state and local protocol - confirm with your course and medical director.</p>';
+  CONTENT.meds.forEach(function(m){
+    h += '<details><summary>'+esc(m.name)+'</summary><div class="inner"><p><b>Use:</b> '+esc(m.use)+'</p><p><b>Remember:</b> '+esc(m.note)+'</p></div></details>';
+  });
+  h += '</div><div class="card"><h3>Add your own content</h3><p class="muted">Everything - scenarios, questions, flashcards, sheets - lives in one block called <b>CONTENT</b> near the top of this file\'s code. Open the .html file in any text editor, find CONTENT, copy an existing entry, paste it, and change the text. Save and reload. Instructions sit right above each section in the file.</p></div>';
+  return h;
+}
+
+applyTheme();
+renderNav();
+render();
+</script>
+</body>
+</html>
