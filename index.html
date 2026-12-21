@@ -462,7 +462,7 @@ const CONTENT = {
       impression:["asthma","bronchospasm","reactive airway"],
       keyIntervention:{patterns:["albuterol","inhaler","bronchodilator","breathing treatment","nebulizer"], label:"Assists with the patient's albuterol inhaler (per protocol)", response:"She has a prescribed albuterol inhaler, but it is empty. Per your protocol you contact medical direction, who authorizes assisting with a spare inhaler from your kit. After 2 puffs with a spacer, her wheezing begins to ease."},
       o2Response:"You apply a non-rebreather at 15 L/min. Over the next few minutes her breathing effort eases slightly and her color improves.",
-      reassessGood:"Repeat vitals after treatment: RR 18 and easier, SpO2 96% on oxygen, HR 96, BP 122/80. Wheezing decreased. She can speak in full sentences.",
+      reassessGood:"Repeat vitals after treatment: RR 18 and easier, SpO2 96%, HR 96, BP 122/80. Wheezing decreased. She can speak in full sentences.",
       reassessBad:"Repeat vitals: RR 30, SpO2 87%, HR 118. She is more exhausted and speaking less. Her condition is getting worse without treatment.",
       extra:[
         {patterns:["husband","family","bystander"], response:"Her husband confirms the asthma history and says this attack is the worst she has had. He already called her doctor, who said to go to the hospital."},
@@ -523,7 +523,7 @@ const CONTENT = {
       impression:["shock","hypovolemi","internal bleeding","blood loss"],
       keyIntervention:{patterns:["pressure","dressing","tourniquet","control (the )?bleed","bandage","pack"], label:"Controls the external bleeding (direct pressure, tourniquet if uncontrolled)", response:"You apply firm direct pressure with a trauma dressing. The bleeding slows but soaks through, so you apply a tourniquet 2-3 inches above the wound and tighten until the bleeding stops. You note the time: 22:24."},
       o2Response:"You administer oxygen by non-rebreather at 15 L/min and keep him warm with a blanket.",
-      reassessGood:"Repeat vitals: BP 100/66, HR 118, RR 22, SpO2 99% on oxygen. Bleeding controlled. He is still pale and anxious - shock is present even with stable numbers. Keep him warm and transport rapidly.",
+      reassessGood:"Repeat vitals: BP 100/66, HR 118, RR 22, SpO2 99%. Bleeding controlled. He is still pale and anxious - shock is present even with stable numbers. Keep him warm and transport rapidly.",
       reassessBad:"Repeat vitals: BP 90/58, HR 130, RR 26. He is more restless and his arm is still bleeding onto the pavement. He is getting worse - uncontrolled shock kills.",
       extra:[
         {patterns:["abdomen","belly","stomach"], response:"Abdomen is slightly tender and starting to look distended on the left side - worrying for internal bleeding. Combined with his vital signs, treat for shock and go."},
@@ -644,8 +644,8 @@ const CONTENT = {
       patients:"One patient.", resources:"ALS backup available - request it now; anaphylaxis can crash quickly.",
       impression:["anaphylax","allergic","bee sting"],
       keyIntervention:{patterns:["epi","epinephrine","adrenaline","auto.?inject","epipen","pen"], label:"Assists with the patient's epinephrine auto-injector", response:"You retrieve HER prescribed EpiPen, confirm it, and assist her to inject 0.3 mg into her lateral thigh (through clothing is acceptable in an emergency). Within a few minutes the wheezing eases and her voice sounds clearer. Per protocol you prepare for a second dose and ALS intercept."},
-      o2Response:"You administer oxygen by non-rebreather at 15 L/min. Her SpO2 climbs and the wheezing slowly quiets, especially after the epinephrine.",
-      reassessGood:"Repeat vitals after epi and O2: BP 100/62, HR 108, RR 20 with less wheeze, SpO2 97%. Hives still present but she feels her throat 'opening up.' Continue to monitor - a second wave (biphasic reaction) is possible, so she still goes to the hospital.",
+      o2Response:"You administer oxygen by non-rebreather at 15 L/min. Her oxygen saturation begins to improve. Wheezing and throat symptoms are still present.",
+      reassessGood:"Repeat vitals after epinephrine: BP 100/62, HR 108, RR 20 with less wheeze, SpO2 97%. Hives still present but she feels her throat 'opening up.' Continue to monitor - a second wave (biphasic reaction) is possible, so she still goes to the hospital.",
       reassessBad:"Repeat vitals: BP 78/48, HR 132, RR 30 with loud wheezing, SpO2 88%. Her tongue is more swollen and her voice is fainter. Without epinephrine she is heading toward complete obstruction and shock - act now.",
       extra:[
         {patterns:["stinger","sting site"], response:"A stinger is visible at the site on her neck."},
@@ -820,7 +820,7 @@ function variedCase(base) {
     .replace(/\b(HR|Pulse|Radial pulse) (\d+)\b/gi,(_,k,n)=>`${k} ${shift(n,pul)}`)
     .replace(/\b(RR|Rate) (\d+)(?:-(\d+))?\b/gi,(_,k,n,end)=>`${k} ${shift(n,resp)}${end?'-'+shift(end,resp):''}`)
     .replace(/\b(breathing|on his own at) (\d+)(?=\/min| times a minute)/gi,(_,k,n)=>`${k} ${shift(n,resp)}`)
-    .replace(/\b(\d{2,3})%/g,(whole,n)=>Number(n)===100?whole:`${pct(n)}%`)
+    .replace(/(?<!under )(?<!above )\b(\d{2,3})%/g,(whole,n)=>Number(n)===100?whole:`${pct(n)}%`)
     .replace(/\b(\d+) mg\/dL\b/g,(_,n)=>`${shift(n,glu)} mg/dL`);
   const withFirst=(str,k)=>str && str.replace(/^\d+/,n=>shift(n,k));
   const sc=Object.assign({},base);
