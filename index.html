@@ -137,6 +137,11 @@ html[data-theme="dark"] .btn:not(.secondary){color:#10151c}
 @media(max-width:400px){.field-card{padding:13px} main{padding-inline:10px}.scen-actions .btn{font-size:14px}}
 
 .scenario-pick .chip{color:var(--text)}
+
+.study-select{width:100%;min-height:44px;padding:8px 10px;margin:4px 0 8px;border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:10px;font:inherit;font-size:16px}
+.notes-card label,.voice-settings label{display:block;font-weight:650;font-size:14px;margin:8px 0 4px}
+.notes-meta{display:flex;justify-content:space-between;gap:7px;flex-wrap:wrap}
+.chapter-facts{padding-left:22px}.chapter-facts li{margin:6px 0}.chapter-facts small{color:var(--muted);white-space:nowrap}
 </style>
 </head>
 <body>
@@ -775,7 +780,7 @@ document.getElementById("themeBtn").addEventListener("click", function(){
 });
 
 const VIEWS = [
-  ["scen","Scenarios"],["quiz","Quiz"],["flash","Flashcards"],["skills","Skill Sheets"],["dash","Progress"],["ref","Reference"]
+  ["scen","Scenarios"],["notes","Notes"],["quiz","Quiz"],["flash","Flashcards"],["skills","Skill Sheets"],["dash","Progress"],["ref","Reference"]
 ];
 let view = "scen";
 function renderNav(){
@@ -851,6 +856,8 @@ function spoken(text){
 function voiceUI(message){
   if(message!==undefined) voice.status=message;
   const status=document.getElementById('voiceStatus'), mic=document.getElementById('voiceMic'), hear=document.getElementById('voiceHear');
+  const preview=document.getElementById('voicePreview');
+  if(preview)preview.textContent=voice.utter?'Stop audio':'Hear a sample';
   if(status) status.textContent=voice.status || (voice.enabled?'Ready. Tap Talk for your next turn.':'Tap Talk to speak, or type below.');
   if(mic) mic.textContent=voice.rec?'Stop listening':'Talk';
   if(hear) hear.textContent=voice.utter?'Stop audio':'Play reply';
@@ -867,12 +874,11 @@ function stopVoice(){
 function say(text, role){
   if(!canSpeak || !text){voiceUI('Audio playback is unavailable. The reply is shown on screen.');return;}
   stopSpeech();
-  const u=new SpeechSynthesisUtterance(spoken(text));
+  const natural=text.replace(/^The patient says, [‘'](.*)[’']$/, '$1');
+  const u=new SpeechSynthesisUtterance(spoken(natural));
   u.lang='en-US'; u.rate=.94; u.pitch=role==='dispatch'?.92:1;
-  const choices=window.speechSynthesis.getVoices().filter(v=>v.lang==='en-US'&&v.localService);
-  const names=role==='dispatch'?['Aaron','Alex','Tom']:['Samantha','Ava','Allison'];
-  const preferred=names.map(n=>choices.find(v=>v.name===n)).find(Boolean);
-  if(preferred) u.voice=preferred;
+  const preferred=bestVoice(role);
+  if(preferred){u.voice=preferred;u.lang=preferred.lang;}
   voice.utter=u;
   u.onend=()=>{if(voice.utter===u){voice.utter=null;voiceUI('Ready. Tap Talk for your next turn.');}};
   u.onerror=()=>{if(voice.utter===u){voice.utter=null;voiceUI('Audio did not start. Tap Play reply to try again.');}};
@@ -930,6 +936,52 @@ function talkTurn(){
   } catch(_){voice.rec=null;micFallback('The microphone could not start.');}
 }
 window.addEventListener('pagehide',stopVoice);
+
+const VOICE_KEY='emtPracticeVoiceV1';
+function deviceVoices(){
+  if(!canSpeak)return [];
+  return window.speechSynthesis.getVoices().filter(v=>/^en(?:[-_]|$)/i.test(v.lang)&&!/(personal voice|eloquence|whisper|trinoids|bubbles|bells|organ|zarvox|good news|bad news)/i.test(v.name));
+}
+function voiceValue(v){return v.voiceURI||v.name+'|'+v.lang;}
+function voiceSetting(){try{return localStorage.getItem(VOICE_KEY)||'';}catch(_){return '';}}
+function rankVoice(v,role){
+  const signature=(v.name+' '+(v.voiceURI||'')).toLowerCase();
+  const preferred=role==='dispatch'?['aaron','evan','nathan','tom','alex']:['ava','allison','samantha','zoe','susan','nicky','sarah'];
+  const n=preferred.findIndex(name=>new RegExp('\\b'+name+'\\b').test(signature));
+  const tier=/premium|neural|natural|studio/.test(signature)?160:/enhanced|siri/.test(signature)?130:0;
+  return tier+(/^en[-_]us$/i.test(v.lang)?36:0)+(n<0?0:18-n)+ (v.localService?9:0)+(v.default?2:0);
+}
+function bestVoice(role){
+  const list=deviceVoices();
+  const chosen=voiceSetting();
+  if(role!=='dispatch'&&chosen){const match=list.find(v=>voiceValue(v)===chosen);if(match)return match;}
+  return list.sort((a,b)=>rankVoice(b,role)-rankVoice(a,role))[0];
+}
+function refreshVoicePicker(){
+  const select=document.getElementById('voiceChoice');
+  const info=document.getElementById('voiceChoiceHelp');
+  if(!select||!info)return;
+  const picks=deviceVoices().sort((a,b)=>rankVoice(b,'patient')-rankVoice(a,'patient'));
+  const auto=new Option('Automatic (best available)','');
+  select.replaceChildren(auto,...picks.map(v=>new Option(v.name+' · '+v.lang,voiceValue(v))));
+  const saved=voiceSetting();
+  select.value=picks.some(v=>voiceValue(v)===saved)?saved:'';
+  const chosen=bestVoice('patient');
+  info.textContent=chosen?'Patient voice: '+chosen.name+'. Availability and sound depend on your browser and installed voices.':'No selectable English voices reported. The browser may still play its default voice.';
+}
+function choosePracticeVoice(value){
+  try{localStorage.setItem(VOICE_KEY,value);}catch(_){const info=document.getElementById('voiceChoiceHelp');if(info)info.textContent='Could not save this preference on this browser.';return;}
+  refreshVoicePicker();
+}
+function previewPracticeVoice(){
+  if(voice.utter){stopSpeech();voiceUI('Audio stopped.');return;}
+  if(voice.rec)stopVoice();
+  say('Hi. I can hear you. Give me a second to catch my breath.','preview');
+}
+function voiceSettings(){
+  return '<details class="voice-settings" ontoggle="if(this.open)refreshVoicePicker()"><summary>Voice options</summary><div class="inner"><label for="voiceChoice">Patient voice</label><select id="voiceChoice" class="study-select" onchange="choosePracticeVoice(this.value)"><option value="">Automatic (best available)</option></select><button class="btn secondary" type="button" id="voicePreview" onclick="previewPracticeVoice()">Hear a sample</button><p class="muted" id="voiceChoiceHelp"></p><p class="muted">On an iPhone, you can install more English voices in Settings → Accessibility → Read &amp; Speak → Voices. Reopen Safari afterward. The site can only use voices Safari offers.</p></div></details>';
+}
+if(canSpeak)window.speechSynthesis.addEventListener?.('voiceschanged',refreshVoicePicker);
 
 /* ----- scenario engine ----- */
 const rx = function(s){ return new RegExp(s, "i"); };
@@ -1130,16 +1182,50 @@ function openSheet(id){
 }
 function toggleCheck(ix){ if(SK.checked[ix]) delete SK.checked[ix]; else SK.checked[ix]=true; render(); }
 
+/* Add a chapter only after checking its supplied PDF. Each fact includes
+   one page label from the PDF; do not add outside facts or upload the PDF. */
+const CHAPTER_NOTES=[]; // {id,title,edition,facts:[{text,page}]}
+const NOTES_KEY='emtChapterNotesV1';
+let noteIndex=-1;
+function notesData(){
+  try{const record=JSON.parse(localStorage.getItem(NOTES_KEY));return record&&typeof record==='object'?record:Object.create(null);}catch(_){return Object.create(null);}
+}
+function selectedChapter(){return CHAPTER_NOTES[noteIndex]||null;}
+function writeNotes(text){
+  const chapter=selectedChapter();
+  const key=chapter?'chapter:'+chapter.id:'general';
+  const status=document.getElementById('noteSaved');
+  const count=document.getElementById('noteCount');
+  if(count)count.textContent=text.length.toLocaleString()+' / 30,000';
+  try{
+    const record=notesData();record[key]=text;localStorage.setItem(NOTES_KEY,JSON.stringify(record));
+    if(status&&status.textContent!=='Saved on this device')status.textContent='Saved on this device';
+  } catch(_){if(status)status.textContent='Could not save. Copy your notes before leaving.';}
+}
+function moveNotes(i){noteIndex=i;render();}
+function renderNotes(){
+  const chapter=selectedChapter();
+  const memo=notesData()[chapter?'chapter:'+chapter.id:'general']||'';
+  const choices=[{title:'My general notes'},...CHAPTER_NOTES];
+  const pick=CHAPTER_NOTES.length?'<label for="noteChapter">Notebook</label><select id="noteChapter" class="study-select" onchange="moveNotes(this.selectedIndex-1)">'+choices.map((x,i)=>'<option'+(i===noteIndex+1?' selected':'')+'>'+esc(x.title)+'</option>').join('')+'</select>':'';
+  const factList=chapter?'<div class="card"><h3>From '+esc(chapter.title)+'</h3><p class="muted">'+esc(chapter.edition)+'</p><ul class="chapter-facts">'+chapter.facts.map(f=>'<li>'+esc(f.text)+' <small>p. '+esc(f.page)+'</small></li>').join('')+'</ul></div>':'<div class="card"><h3>Chapter material</h3><p class="muted">'+(CHAPTER_NOTES.length?'Pick a chapter to see notes from its PDF.':'No chapter PDFs have been added yet. This section only uses the chapter PDFs you send.')+'</p></div>';
+  return '<div class="card field-card notes-card"><div class="field-head"><span class="field-label">Study notebook</span></div><h2 class="hero-main">Chapter notes</h2><p class="hero-info">Write what you want to remember. Your notes stay in this browser on this device.</p>'
+   +pick+'<label for="studyNote">'+(chapter?'My notes for '+esc(chapter.title):'My notes')+'</label><textarea id="studyNote" rows="9" maxlength="30000" oninput="writeNotes(this.value)" placeholder="Write your own notes here…">'+esc(memo)+'</textarea>'
+   +'<div class="notes-meta muted"><span id="noteSaved" role="status">'+(memo?'Saved on this device':'Saves as you type')+'</span><span id="noteCount">'+memo.length.toLocaleString()+' / 30,000</span></div></div>'+factList;
+}
+
 /* ----- renderers ----- */
 function render(){
   const app = document.getElementById("app");
   if(view==="scen") app.innerHTML = S ? renderScenario() : renderScenHome();
+  else if(view==="notes") app.innerHTML=renderNotes();
   else if(view==="quiz") app.innerHTML = Q ? renderQuiz() : renderQuizHome();
   else if(view==="flash") app.innerHTML = renderFlash();
   else if(view==="skills") app.innerHTML = SK ? renderSheet() : renderSheetHome();
   else if(view==="dash") app.innerHTML = renderDash();
   else if(view==="ref") app.innerHTML = renderRef();
   if(view==="scen" && S && !S.finished) renderScenLog();
+  if(view==="scen")refreshVoicePicker();
 }
 
 const micIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-3 0h6"/></svg>';
@@ -1150,6 +1236,7 @@ function renderScenHome(){
   + '<h2 class="hero-main">Talk through a call</h2><p class="hero-info">Hear dispatch. Say what you do or ask. The scene and patient respond, and you get a debrief when you finish. Patient details change on repeat runs.</p>'
   + '<button class="btn block" onclick="openVoiceCase()">'+micIcon+'Start a voice call</button>'
   + '<button class="btn secondary block" onclick="voice.enabled=false;startScenario()">Start in text</button>'
+  + voiceSettings()
   + '<h3>Pick a topic</h3><div class="scenario-pick">'
   + cats.map((c,i)=>'<button class="chip" onclick="groupScenario('+i+')">'+esc(c)+'</button>').join('')+'</div></div>'
   + '<div class="card"><h3>How practice works</h3><p class="muted">Say one action or question at a time. The simulator uses written case responses, not a live AI or web search. It supports common EMS phrases but won’t understand everything. The 42-point debrief is a practice estimate, not an official grade.</p>'
@@ -1168,7 +1255,7 @@ function renderScenario(){
   + '<div class="scen-actions"><button class="btn secondary" type="submit">Send</button>'
   + '<button class="btn secondary" type="button" onclick="if(confirm(\'End this call and show the debrief?\')) gradeScenario()">Finish &amp; grade</button>'
   + '<button class="btn secondary" type="button" onclick="if(confirm(\'Quit without grading?\')){stopVoice();S=null;render();}">Quit</button></div>'
-  + '</form><details><summary>Microphone help</summary><div class="inner">On iPhone, open in Safari and allow the microphone. If speech does not work, try the microphone on the iPhone keyboard, then tap Send. Tap Play reply to hear the latest response.</div></details></div>';
+  + '</form>'+voiceSettings()+'<details><summary>Microphone help</summary><div class="inner">On iPhone, open in Safari and allow the microphone. If speech does not work, try the microphone on the iPhone keyboard, then tap Send. Tap Play reply to hear the latest response.</div></details></div>';
 }
 function renderScenLog(turn){
   const el=document.getElementById('scenLog');if(!el)return;
