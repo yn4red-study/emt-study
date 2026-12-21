@@ -114,6 +114,29 @@ footer{max-width:760px; margin:0 auto; padding:0 14px 30px; color:var(--muted); 
 .spark{display:flex; align-items:flex-end; gap:3px; height:56px; margin:6px 0 2px;}
 .spark>div{flex:1; background:var(--accent); border-radius:3px 3px 0 0; min-height:3px; opacity:.85;}
 @media (min-width:640px){ body{font-size:17px;} main{padding-top:20px;} }
+.field-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.field-label{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:800;letter-spacing:.09em;color:var(--text);text-transform:uppercase}
+.field-label::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--good)}
+.case-no{color:var(--muted);font-size:12px;font-weight:650;font-variant-numeric:tabular-nums}
+.dispatch-card{padding:12px 14px;margin:8px 0 12px;background:var(--accent-soft);border-radius:12px;font-size:16px;line-height:1.5}
+.dispatch-card p{margin:4px 0 0}
+.voice-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:8px}
+.voice-grid .btn{width:100%;margin:0;min-height:48px;padding:10px}
+.voice-grid svg,.field-card .btn svg{width:19px;height:19px;vertical-align:-4px;margin-right:6px}
+.voice-status{margin:8px 0 3px;min-height:1.5em}
+.scen-form label{display:block;margin:8px 0 4px;font-size:14px;font-weight:650}
+.scen-actions{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+.scen-actions .btn{padding:8px 13px}
+#scenLog{max-height:35vh;overflow:auto;overflow-wrap:anywhere;scrollbar-width:thin}
+#scenLog:empty{display:none}
+.hero-info{margin:0 0 14px;color:var(--muted);font-size:15px}
+.hero-main{margin-bottom:4px!important;font-size:28px!important;line-height:1.12}
+.scenario-pick .chip{min-height:44px}
+a{color:var(--accent)}
+html[data-theme="dark"] .btn:not(.secondary){color:#10151c}
+@media(max-width:400px){.field-card{padding:13px} main{padding-inline:10px}.scen-actions .btn{font-size:14px}}
+
+.scenario-pick .chip{color:var(--text)}
 </style>
 </head>
 <body>
@@ -625,7 +648,7 @@ const CONTENT = {
       reassessGood:"Repeat vitals after epi and O2: BP 100/62, HR 108, RR 20 with less wheeze, SpO2 97%. Hives still present but she feels her throat 'opening up.' Continue to monitor - a second wave (biphasic reaction) is possible, so she still goes to the hospital.",
       reassessBad:"Repeat vitals: BP 78/48, HR 132, RR 30 with loud wheezing, SpO2 88%. Her tongue is more swollen and her voice is fainter. Without epinephrine she is heading toward complete obstruction and shock - act now.",
       extra:[
-        {patterns:["stinger","sting site"], response:"The stinger is still in the skin of her neck. You scrape it away sideways with the edge of a card - pinching the sac injects more venom."},
+        {patterns:["stinger","sting site"], response:"A stinger is visible at the site on her neck."},
         {patterns:["bag","purse","medication","epipen location"], response:"Her friend hands you the bag: inside is a prescribed epinephrine auto-injector (0.3 mg, in date) with her name on the label."},
         {patterns:["second dose","repeat"], response:"Protocols typically allow a second epinephrine dose after 5-15 minutes if symptoms persist and ALS is not there yet. Her current improvement makes it unnecessary for now."}
       ],
@@ -688,7 +711,7 @@ const CONTENT = {
       reassessBad:"Contractions are now 90 seconds apart and she cannot stop pushing - the baby is coming whether you are ready or not. Prepare NOW: gloves, OB kit, towels, bulb syringe, clamps.",
       extra:[
         {patterns:["contractions","timer","timing"], response:"Her partner's phone timer shows contractions every 2 minutes, each lasting about 60 seconds. Delivery is close."},
-        {patterns:["water broke","fluid","membrane"], response:"Membranes ruptured 20 minutes ago; fluid was CLEAR. (Green/brown fluid - meconium - would mean preparing to suction and possibly stimulate the newborn aggressively.)"},
+        {patterns:["water broke","fluid","membrane"], response:"Membranes ruptured 20 minutes ago. The fluid was clear."},
         {patterns:["transport","drive","hospital"], response:"With crowning and an urge to push, moving her now means delivering in the ambulance stairwell. Field delivery, then transport both. (Follow your local protocol.)"}
       ],
       dangerous:[
@@ -714,8 +737,8 @@ const CONTENT = {
       patients:"One patient.", resources:"ALS en route, 6 minutes.",
       impression:["overdose","opioid","narcotic","od"],
       keyIntervention:{patterns:["bvm","ventilat","bag (him|the patient)","breathe for","assist (his |the )?breath"], label:"Ventilates with BVM - the lifesaving step in opioid overdose", response:"You begin BVM ventilations with 100% oxygen, one breath every 6 seconds, watching for chest rise. Within 2 minutes his SpO2 climbs from 82% to 96% and the blue fades from his lips. THIS is the treatment that keeps him alive."},
-      o2Response:"A mask alone cannot help a patient breathing 4 times a minute - he needs to be VENTILATED with a BVM. (Oxygen by mask is for patients breathing adequately on their own.)",
-      reassessGood:"Repeat vitals while ventilating: HR 66, BP 96/64, SpO2 96% with BVM. If you gave naloxone per protocol: he begins breathing on his own at 10/min and starts to wake - keep the airway ready, opioid patients often wake agitated, and the naloxone can wear off before the opioid does.",
+      o2Response:"The mask alone does not improve effective breathing. Spontaneous breaths are still very shallow.",
+      reassessGood:"Repeat vitals while ventilating: HR 66, BP 96/64, SpO2 96% with BVM. Spontaneous respirations remain inadequate without assistance.",
       reassessBad:"Repeat vitals without ventilation: HR 48 and slowing, SpO2 74%, still breathing 4/min. His heart is following his breathing toward arrest - ventilate NOW.",
       extra:[
         {patterns:["narcan","naloxone"], response:"After ventilations are established, you administer naloxone intranasally per protocol. Continue ventilating - naloxone takes minutes to work and is never a substitute for breathing for the patient."},
@@ -760,8 +783,153 @@ function renderNav(){
     return '<button class="'+(view===v[0]?"active":"")+'" onclick="go(\''+v[0]+'\')">'+v[1]+'</button>';
   }).join("");
 }
-function go(v){ view=v; renderNav(); render(); window.scrollTo(0,0); }
+function go(v){ if(view!==v) stopVoice(); view=v; renderNav(); render(); window.scrollTo(0,0); }
 function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+/* Reviewed chapter cases are added to CONTENT.scenarios with a unique id,
+   all base fields, and sourceNote (edition, chapter and page range).
+   Optional alternate profiles use the same structured offsets below. Do
+   not paste raw chapter text or identifying information into this site. */
+const CASE_PROFILES = {
+  asthma:       [['Ruth','Miriam','Leah','Naomi'],[2,2,1,1,1,0],[-2,-2,-2,-1,-1,0]],
+  chestpain:    [['David','Sam','Eli','Mark'],[4,2,2,1,1,4],[-4,-2,-2,-1,-1,-4]],
+  mvashock:     [['Adam','Ben','Josh','Daniel'],[2,2,2,1,1,0],[-2,-2,-2,-1,-1,0]],
+  seizure:      [['Rachel','Claire','Sara','Mia'],[2,2,2,1,1,3],[-2,-2,-2,-1,-1,-3]],
+  stroke:       [['Aaron','Paul','Joe','Isaac'],[4,2,2,1,1,4],[-4,-2,-2,-1,-1,-4]],
+  hypoglycemia: [['Ari','Alex','Max','Noah'],[2,2,2,1,1,2],[-2,-2,-2,-1,-1,-2]],
+  anaphylaxis:  [['Maya','Ella','Chana','Anna'],[2,2,2,1,1,0],[-2,-2,-2,-1,-1,0]],
+  gibleed:      [['Hannah','Rina','Lily','Bea'],[2,2,2,1,1,0],[-2,-2,-2,-1,-1,0]],
+  obdelivery:   [['Julia','Hadas','Eva','Tamar'],[2,2,2,1,0,0],[-2,-2,-2,-1,-1,0]],
+  overdose:     [['Unknown','Unknown','Unknown','Unknown'],[2,2,2,1,1,0],[-2,-2,-2,0,-1,0]]
+};
+const lastProfile = Object.create(null);
+let lastCallNumber=0;
+const STATION_SECTIONS = {
+  asthma:'Bronchospasm', chestpain:'Chest Pain / Acute Coronary Syndrome', mvashock:'Trauma & Hemorrhage Control',
+  seizure:'Seizures', stroke:'Stroke / Transient Ischemic Attack', hypoglycemia:'Hypoglycemia',
+  anaphylaxis:'Anaphylaxis and Allergic Reaction', gibleed:'Shock and Abdominal Pain', obdelivery:'Childbirth', overdose:'Opioid Poisoning/Overdose'
+};
+function variedCase(base) {
+  const profiles = base.profiles || CASE_PROFILES[base.id] || [['Taylor','Jordan','Morgan','Jamie'],[0,0,0,0,0,0],[0,0,0,0,0,0]];
+  const i = Object.hasOwn(lastProfile, base.id) ? (lastProfile[base.id]+1+Math.floor(Math.random()*2))%3 : Math.floor(Math.random()*3);
+  lastProfile[base.id]=i;
+  const [sys,dia,pul,resp,sat,glu] = i===0 ? [0,0,0,0,0,0] : profiles[i];
+  const shift=(n,k)=>Number(n)+k;
+  const pct=(n)=>Math.min(100,shift(n,sat));
+  const vitalText = (t) => t.replace(/\b(\d{2,3})\/(\d{2,3})\b/g,(_,a,b)=>`${shift(a,sys)}/${shift(b,dia)}`)
+    .replace(/\b(HR|Pulse|Radial pulse) (\d+)\b/gi,(_,k,n)=>`${k} ${shift(n,pul)}`)
+    .replace(/\b(RR|Rate) (\d+)(?:-(\d+))?\b/gi,(_,k,n,end)=>`${k} ${shift(n,resp)}${end?'-'+shift(end,resp):''}`)
+    .replace(/\b(breathing|on his own at) (\d+)(?=\/min| times a minute)/gi,(_,k,n)=>`${k} ${shift(n,resp)}`)
+    .replace(/\b(\d{2,3})%/g,(whole,n)=>Number(n)===100?whole:`${pct(n)}%`)
+    .replace(/\b(\d+) mg\/dL\b/g,(_,n)=>`${shift(n,glu)} mg/dL`);
+  const withFirst=(str,k)=>str && str.replace(/^\d+/,n=>shift(n,k));
+  const sc=Object.assign({},base);
+  for (const k of ['breathing','circulation','physical','o2Response','reassessGood','reassessBad']) sc[k]=vitalText(base[k]);
+  sc.extra=(base.extra||[]).map(e=>({...e,response:vitalText(e.response)}));
+  sc.dangerous=(base.dangerous||[]).map(e=>({...e,response:vitalText(e.response)}));
+  sc.keyIntervention={...base.keyIntervention,response:vitalText(base.keyIntervention.response)};
+  sc.vitals={...base.vitals,bp:vitalText(base.vitals.bp),hr:withFirst(base.vitals.hr,pul),rr:withFirst(base.vitals.rr,resp),spo2:base.vitals.spo2.replace(/^\d+/,n=>pct(n)),bgl:base.vitals.bgl?vitalText(base.vitals.bgl):null};
+  sc.runNumber=2100+Math.floor(Math.random()*6900);
+  if(sc.runNumber===lastCallNumber)sc.runNumber=sc.runNumber===8999?2100:sc.runNumber+1;
+  lastCallNumber=sc.runNumber;
+  sc.name=profiles[0][i];
+  sc.dispatch=base.dispatch.replace(/^Dispatch: Medic 12/,`Dispatch: Medic ${23+i}`);
+  return sc;
+}
+/* Browser voice is optional; all actions also work with typing/dictation.
+   No app server handles microphone data or transcripts. */
+const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+const canSpeak = !!(window.speechSynthesis && window.SpeechSynthesisUtterance);
+const voice = {enabled:false, rec:null, utter:null, status:'', timer:null, result:null};
+function spoken(text){
+  return text.replace(/\bSpO2\b/gi,'oxygen saturation').replace(/\bBGL\b/gi,'blood glucose')
+    .replace(/\bBP\b/g,'blood pressure').replace(/\bHR\b/g,'heart rate').replace(/\bRR\b/g,'respiratory rate')
+    .replace(/\bResp\b/g,'respiratory rate').replace(/\bBVM\b/g,'bag valve mask').replace(/\bO2\b/g,'oxygen')
+    .replace(/\b(\d{2,3})\/(\d{2,3})\b/g,'$1 over $2').replace(/\|/g,'. ')
+    .replace(/\bALT\b/g,'A L T').replace(/\bALS\b/g,'A L S').replace(/\bAVPU\b/g,'A V P U');
+}
+function voiceUI(message){
+  if(message!==undefined) voice.status=message;
+  const status=document.getElementById('voiceStatus'), mic=document.getElementById('voiceMic'), hear=document.getElementById('voiceHear');
+  if(status) status.textContent=voice.status || (voice.enabled?'Ready. Tap Talk for your next turn.':'Tap Talk to speak, or type below.');
+  if(mic) mic.textContent=voice.rec?'Stop listening':'Talk';
+  if(hear) hear.textContent=voice.utter?'Stop audio':'Play reply';
+}
+function stopSpeech(){
+  voice.utter=null;
+  if(canSpeak) window.speechSynthesis.cancel();
+}
+function stopVoice(){
+  if(voice.rec) {const r=voice.rec; voice.rec=null; try{r.abort();}catch(_){}}
+  clearTimeout(voice.timer); voice.result=null;
+  stopSpeech(); voice.status='';
+}
+function say(text, role){
+  if(!canSpeak || !text){voiceUI('Audio playback is unavailable. The reply is shown on screen.');return;}
+  stopSpeech();
+  const u=new SpeechSynthesisUtterance(spoken(text));
+  u.lang='en-US'; u.rate=.94; u.pitch=role==='dispatch'?.92:1;
+  const choices=window.speechSynthesis.getVoices().filter(v=>v.lang==='en-US'&&v.localService);
+  const names=role==='dispatch'?['Aaron','Alex','Tom']:['Samantha','Ava','Allison'];
+  const preferred=names.map(n=>choices.find(v=>v.name===n)).find(Boolean);
+  if(preferred) u.voice=preferred;
+  voice.utter=u;
+  u.onend=()=>{if(voice.utter===u){voice.utter=null;voiceUI('Ready. Tap Talk for your next turn.');}};
+  u.onerror=()=>{if(voice.utter===u){voice.utter=null;voiceUI('Audio did not start. Tap Play reply to try again.');}};
+  voiceUI('Speaking. Tap Talk to interrupt.');
+  window.speechSynthesis.speak(u);
+}
+function replayVoice(){
+  if(!S || S.finished)return;
+  if(voice.utter){stopSpeech();voiceUI('Audio stopped.');return;}
+  if(voice.rec)stopVoice();
+  voice.enabled=true;
+  const entry=S.log[S.log.length-1];
+  say(entry?entry.found.join(' '):S.sc.dispatch,entry?'patient':'dispatch');
+}
+function micFallback(message){
+  voice.enabled=true;
+  voiceUI(message+' You can use the microphone on your iPhone keyboard, or type.');
+  document.getElementById('scenIn')?.focus();
+}
+function talkTurn(){
+  if(!S || S.finished)return;
+  if(!Rec) return micFallback('This browser does not offer the site microphone.');
+  if(voice.rec){try{voice.rec.stop();}catch(_){stopVoice();voiceUI('Stopped. Tap Talk to try again.');}return;}
+  stopSpeech(); voice.enabled=true;
+  const active=S;
+  let r;
+  try{r=new Rec();}catch(_){return micFallback('The microphone is unavailable.');}
+  r.lang='en-US';r.continuous=false;r.interimResults=true;r.maxAlternatives=1;
+  let err='', finalText='';
+  voice.rec=r;
+  r.onstart=()=>{if(voice.rec===r)voiceUI('Listening. Say one action or question.');};
+  r.onresult=(event)=>{
+    if(voice.rec!==r || S!==active)return;
+    let interim=''; finalText='';
+    for(let i=0;i<event.results.length;i++){
+      const result=event.results[i];
+      if(result.isFinal)finalText+=' '+result[0].transcript;else interim+=' '+result[0].transcript;
+    }
+    voiceUI((finalText||interim).trim()?'Heard: '+(finalText||interim).trim():'Listening…');
+  };
+  const finish=()=>{
+    if(voice.rec!==r)return;
+    voice.rec=null;clearTimeout(voice.timer);
+    if(view!=='scen' || S!==active || S.finished)return;
+    if(finalText.trim()){submitScenarioTurn(finalText,'voice');return;}
+    if(['not-allowed','service-not-allowed','audio-capture','network'].includes(err)){
+      micFallback(err==='network'?'Speech recognition could not connect.':'Allow microphone access in Safari and make sure Siri or Dictation is available.');
+    } else voiceUI('I didn’t catch that. Tap Talk to try again, or type below.');
+  };
+  r.onerror=(e)=>{err=e.error;if(voice.rec===r)finish();};
+  r.onend=finish;
+  try {
+    voiceUI('Opening the microphone…');r.start();
+    voice.timer=setTimeout(()=>{if(voice.rec===r){try{r.abort();}catch(_){}finish();}},18000);
+  } catch(_){voice.rec=null;micFallback('The microphone could not start.');}
+}
+window.addEventListener('pagehide',stopVoice);
 
 /* ----- scenario engine ----- */
 const rx = function(s){ return new RegExp(s, "i"); };
@@ -770,6 +938,8 @@ let S = null;
 function buildFindings(sc){
   const F = [];
   const add = function(id, tags, pats, resp, extra){ F.push(Object.assign({id:id, tags:tags, pats:pats, resp:resp}, extra||{})); };
+  add("name", [], ["your name","who are you","patient.{0,3}name","what.*call you"],
+     sc.name==='Unknown' ? "Police can't identify him yet." : ["stroke","seizure","hypoglycemia"].includes(sc.id) ? "The person with the patient identifies them as " + sc.name + "." : "The patient says, ‘My name is " + sc.name + ".’");
   add("arrive", [], ["arrive","on scene","approach","walk (up|in|to)","enter","what do i see","look around"], sc.arrival);
   add("ppe", ["ppe"], ["\\bppe\\b","\\bbsi\\b","glove","precaution"], "You glove up and take standard body substance isolation precautions.");
   add("scene", ["scene"], ["scene (safe|safety|size)","is the scene","size.?up","hazard","danger","safe\\?"], "You scan the scene carefully: no hazards to you, your crew, or the patient. The scene is safe to enter.");
@@ -779,75 +949,101 @@ function buildFindings(sc){
   add("cspi", ["cspi"], ["c.?spine","spinal","neck (injur|stab|hold)","immobil","stabili[sz]e (the )?(head|neck|spine)"], sc.cspine || "You consider spinal stabilization. Nothing in this presentation suggests a spinal injury, so you stay aware but full immobilization is not indicated.");
   add("imp", ["imp"], ["general impression","how does (he|she|the patient|patient) look","appearance","first (look|impression)"], sc.appearance);
   add("avpu", ["avpu"], ["\\bavpu\\b","responsiv","alert","conscious","mental status","oriented","wake (him|her|them|patient)","level of"], sc.avpu);
-  add("chief", ["chief"], ["chief (complaint|concern)","what.{0,4}wrong","what happened","what is going on","why did you call"], sc.chief);
+  add("chief", ["chief"], ["chief (complaint|concern)","what.{0,4}wrong","what happened","what is going on","why did you call","what brings you","how are you feeling","tell me what happened"], sc.chief);
   add("air", ["air"], ["airway"], sc.airway);
   add("bre", ["bre"], ["breath","lung","auscult","respirat"], sc.breathing);
   add("cir", ["cir"], ["pulse","circulation","bleed","skin (color|temp|condition)"], sc.circulation);
   add("prio", ["prio"], ["transport","priority","load and go","hospital","take (him|her|the patient|them)","decision"], "You decide on transport and communicate your priority to your partner. (Some calls want this decision FAST - the clock matters.)");
   add("opqrst", ["opqrst"], ["opqrst","onset","provok","quality","radiat","severity","scale","pain (scale|score|0|10)","when did (it|this|the pain) start","how long"], sc.opqrst);
   add("sample", ["sample"], ["\\bsample\\b","allerg","medication","medical history","past medical","last (oral|ate|meal|intake)","events","history"], sc.sample);
-  add("phys", ["phys"], ["physical exam","focused exam","secondary","inspect","palpat","dcap","examine","look (him|her|the patient) over","head to toe"], sc.physical);
+  add("phys", ["phys"], ["physical exam","focused exam","secondary","inspect","palpat","dcap","examine","check (?:for )?crowning","look (him|her|the patient) over","head to toe"], sc.physical);
   const v = sc.vitals;
   const vFull = "Baseline vitals: BP "+v.bp+" | Pulse "+v.hr+" | Resp "+v.rr+" | SpO2 "+v.spo2+" | Skin: "+v.skin+" | Pupils: "+v.pupils+(v.bgl ? " | Blood glucose: "+v.bgl : "");
   add("vitals", ["vitals","diag"], ["vital"], vFull, {also:["bp","hr","rr","spo2","pupils","skin","bgl"]});
   add("bp", ["vitals"], ["blood pressure","\\bbp\\b"], "Blood pressure: "+v.bp);
   add("hr", ["vitals"], ["heart rate","check (a |the )?pulse","radial pulse"], "Pulse: "+v.hr);
   add("rr", ["vitals"], ["resp(iratory)? rate","count (the )?resp","rate of breath"], "Respiratory rate: "+v.rr);
-  add("spo2", ["vitals","diag"], ["spo2","oxygen sat","pulse ox","saturation"], "SpO2: "+v.spo2);
+  add("spo2", ["vitals","diag"], ["sp[ -]?o[ -]?(?:2|two)","oxygen sat","pulse ox","saturation"], "SpO2: "+v.spo2);
   add("pupils", ["diag"], ["pupil"], "Pupils: "+v.pupils);
   add("skin", ["vitals"], ["\\bskin\\b"], "Skin: "+v.skin);
   add("bgl", ["diag"], ["blood (sugar|glucose)","\\bbgl\\b","glucometer","sugar level","finger ?stick"], v.bgl ? "Blood glucose: "+v.bgl : "You check a blood glucose - it is not indicated for this presentation and comes back within normal limits.");
-  add("o2", ["o2"], ["oxygen","\\bo2\\b","non.?rebreather","nasal cannula","cannula","\\bnrm\\b","high.?flow"], sc.o2Response, {effect:function(st){st.treated=true;}});
+  add("o2", ["o2"], ["oxygen","\\bo2\\b","non.?rebreather","nasal cannula","cannula","\\bnrm\\b","high.?flow"], sc.o2Response);
   add("interv", ["interv"], sc.keyIntervention.patterns, sc.keyIntervention.response, {effect:function(st){st.treated=true;}});
-  add("reassess", ["ra1","ra2","ra3","ongoing"], ["reassess","recheck","re-check","repeat (the )?vital","check (him|her|the patient) again","again"], function(st){ return st.treated ? sc.reassessGood : sc.reassessBad; });
-  add("report", ["report"], ["\\breport\\b","hand ?off","radio","notify","call (the )?hospital","transfer (of )?care","patch"], "You give a clear, structured radio report and hand off: patient, chief complaint, history, vitals, findings, treatment given, and response.");
+  add("reassess", ["ra1","ra2","ra3","ongoing"], ["reassess","recheck","re-check","repeat (the )?vital","check (him|her|the patient) again","repeat (blood pressure|the primary)|vitals again|re-evaluate"], function(st){ return st.treated ? sc.reassessGood : sc.reassessBad; });
+  add("report", ["report"], ["\\breport\\b","hand ?off","radio","notify","call (the )?hospital","transfer (of )?care","patch"], "Receiving team: I copy. Keep monitoring on the way in.");
   add("fimp", ["fimp"], ["field impression","i think","i suspect","probably","sounds like","my impression","diagnos"], "You state your field impression.", {needsImpression:true});
   (sc.extra||[]).forEach(function(x,i){ add("extra"+i, [], x.patterns, x.response); });
   return F;
 }
 
 function startScenario(id){
-  const pool = id ? CONTENT.scenarios.filter(function(s){return s.id===id;}) : CONTENT.scenarios;
-  const sc = pool[Math.floor(Math.random()*pool.length)];
-  S = {sc:sc, findings:buildFindings(sc), revealed:{}, tags:{}, treated:false,
-       dangerousHit:[], log:[], finished:false, impressionFound:false, result:null};
-  render();
+  stopVoice();
+  const pool=id?CONTENT.scenarios.filter(s=>s.id===id):CONTENT.scenarios;
+  if(!pool.length)return;
+  const sc=variedCase(pool[Math.floor(Math.random()*pool.length)]);
+  S={sc,findings:buildFindings(sc),revealed:{},tags:{},treated:false,dangerousHit:[],log:[],finished:false,impressionFound:false,result:null};
+  view='scen';renderNav();render();window.scrollTo(0,0);
+  if(voice.enabled)say(sc.dispatch,'dispatch');
 }
-
-function scenInput(ev){
-  ev.preventDefault();
-  const inp = document.getElementById("scenIn");
-  const text = inp.value.trim();
-  if(!text || !S || S.finished) return false;
-  inp.value = "";
-  const low = text.toLowerCase();
-  const out = [];
-  if(S.sc.impression.some(function(k){ return low.indexOf(k) !== -1; })){ S.impressionFound = true; S.tags["fimp"] = true; }
-  let anyNew = false, anyOld = false;
-  S.findings.forEach(function(f){
-    const hit = f.pats.some(function(p){ return rx(p).test(low); });
-    if(!hit) return;
-    if(f.needsImpression && !S.impressionFound){
-      if(!S.revealed[f.id]){ out.push("What do you think it is? State your field impression - name the condition you suspect."); S.revealed[f.id]=true; anyNew=true; }
-      return;
-    }
-    if(S.revealed[f.id]){ anyOld = true; return; }
-    S.revealed[f.id] = true; anyNew = true;
-    (f.also||[]).forEach(function(a){ S.revealed[a]=true; });
-    f.tags.forEach(function(t){ S.tags[t]=true; });
-    if(f.effect) f.effect(S);
-    out.push(typeof f.resp === "function" ? f.resp(S) : f.resp);
-  });
-  (S.sc.dangerous||[]).forEach(function(d){
-    if(d.patterns.some(function(p){ return rx(p).test(low); })){
-      out.push("DANGEROUS / INAPPROPRIATE: " + d.response);
-      if(S.dangerousHit.indexOf(d.response) === -1) S.dangerousHit.push(d.response);
-    }
-  });
-  if(!anyNew && !out.length) out.push(anyOld ? "You already have that information." : "That reveals nothing new.");
-  S.log.push({you:text, found:out});
-  renderScenLog();
-  return false;
+function groupScenario(i){
+  const cat=[...new Set(CONTENT.scenarios.map(s=>s.cat))][i];
+  const cases=CONTENT.scenarios.filter(s=>s.cat===cat);
+  if(cases.length)startScenario(cases[Math.floor(Math.random()*cases.length)].id);
+}
+function openVoiceCase(){voice.enabled=true;startScenario();}
+function scenInput(ev){ev.preventDefault();const inp=document.getElementById('scenIn');const text=inp.value.trim();if(text){inp.value='';submitScenarioTurn(text,'text');}return false;}
+function asksOnly(t){return /^(what|where|when|why|who|how|does|did|is|are|has|could|any|can (he|she|you|they)|do (we have|you have|you take|you carry))\b/i.test(t);}
+const ACTION_PATTERNS={
+  asthma:/\b(give|administer|assist|start|use|offer).*(albuterol|inhaler|bronchodilator|nebulizer)|^albuterol\b/,
+  chestpain:/\b(aspirin|asa)\b/,
+  mvashock:/direct pressure|apply (firm )?pressure|pressure dressing|tourniquet|control (the )?bleed|bandage|pack (the |his )?wound/,
+  seizure:/recovery position|on (her |the )?side|roll (her|the patient)|suction/,
+  hypoglycemia:/\b(give|administer|apply|start|offer|use)\b.*(glucose|sugar|juice)|^oral glucose\b/,
+  anaphylaxis:/\b(give|administer|assist|inject|use)\b.*(epi|adrenaline)|^epinephrine\b|^epipen$/,
+  obdelivery:/prepare (for )?(the )?(deliver|birth)|open (the )?ob kit|support (the )?(head|baby)|^deliver (the )?baby/,
+  gibleed:/treat for shock|blanket|keep (the patient|her) warm|\brapid transport\b/,
+  overdose:/\bb[ .]?v[ .]?m\b|ventilat|bag (him|the patient)|breathe for|assist (his |the )?breath/
+};
+function submitScenarioTurn(raw,source){
+  const text=raw.trim().slice(0,1200);
+  if(!text||!S||S.finished||view!=='scen')return;
+  if(voice.rec){const r=voice.rec;voice.rec=null;clearTimeout(voice.timer);try{r.abort();}catch(_){}}
+  const low=text.toLowerCase().replace(/[’']/g,"'").replace(/\bo two\b/g,'o2').replace(/\bs p o (2|two)\b/g,'spo2')
+    .replace(/\bp[ .]p[ .]e\b/g,'ppe').replace(/\ba l s\b/g,'als').replace(/\bo p q r s t\b/g,'opqrst')
+    .replace(/\ba b c( s)?\b/g,'abcs').replace(/\b(check |assess )?abcs?\b/g,'check airway, breathing and circulation');
+  const out=[];
+  const impression=/(field impression|i think|i suspect|probably|sounds like|my impression|diagnos)/;
+  if(impression.test(low)&&S.sc.impression.some(k=>k.length<4?new RegExp('\\b'+k+'\\b').test(low):low.includes(k))){S.impressionFound=true;S.tags.fimp=true;}
+  const repeat=S.findings.find(f=>f.id==='reassess');
+  const isRepeat=repeat.pats.some(p=>rx(p).test(low));
+  const assessment=asksOnly(low)||/^(check|assess|evaluate|inspect)\b/.test(low);
+  const negated=/\b(do not|don't|avoid|withhold|hold off|no)\s+/.test(low);
+  const dangers=assessment||negated?[]:(S.sc.dangerous||[]).filter(d=>d.patterns.some(p=>rx(p).test(low))).map(d=>d.response);
+  let old=false;
+  const skipRepeat=['vitals','bp','hr','rr','spo2','pupils','skin','bgl'];
+  for(const f of S.findings){
+    if(f.id==='reassess'||(isRepeat&&skipRepeat.includes(f.id)))continue;
+    if(!f.pats.some(p=>rx(p).test(low)))continue;
+    if(f.id==='bre'&&/^(what is |check |take )?(blood pressure|oxygen sat|pulse ox|respiratory rate)\b/.test(low))continue;
+    if(f.id==='o2'&&(/oxygen sat|pulse ox|level of oxygen|on oxygen already/.test(low)||assessment||dangers.length))continue;
+    if(f.id==='interv'&&(assessment||negated||dangers.length||(ACTION_PATTERNS[S.sc.id]&&!ACTION_PATTERNS[S.sc.id].test(low))))continue;
+    if(f.id==='prio'&&/(report|handoff|hand off|notify|call (the )?hospital)/.test(low)&&!/(transport|load and go|priority)/.test(low))continue;
+    if(f.needsImpression&&!S.impressionFound)continue;
+    if(f.id==='report'&&low.split(/\s+/).length<12){out.push('Receiving team: Go ahead with your report.');continue;}
+    if(S.revealed[f.id]){old=true;if(['name','chief','air','bre','cir',...skipRepeat].includes(f.id))out.push(f.resp);continue;}
+    S.revealed[f.id]=true;
+    (f.also||[]).forEach(a=>{S.revealed[a]=true;});
+    f.tags.forEach(t=>{S.tags[t]=true;});
+    if(f.effect)f.effect(S);
+    out.push(typeof f.resp==='function'?f.resp(S):f.resp);
+  }
+  if(isRepeat){repeat.tags.forEach(t=>{S.tags[t]=true;});out.push(S.treated?S.sc.reassessGood:S.sc.reassessBad);}
+  for(const d of dangers)if(!S.dangerousHit.includes(d))S.dangerousHit.push(d);
+  if(dangers.length)out.push('That intervention did not go ahead. Review it in the debrief.');
+  if(!out.length)out.push(old?'No change to those findings.':impression.test(low)?'Field impression noted.':'I didn’t recognize that action. Try saying it another way.');
+  const unique=[...new Set(out)];
+  S.log.push({you:text,found:unique,source});renderScenLog(true);
+  if(voice.enabled)say(unique.join(' '),'patient');
 }
 
 const SECTIONS = [
@@ -862,6 +1058,7 @@ const SECTIONS = [
 
 function gradeScenario(){
   if(!S || S.finished) return;
+  stopVoice();
   S.finished = true;
   const rows = []; let total = 0; const missed = [];
   SECTIONS.forEach(function(sec){
@@ -883,11 +1080,13 @@ function gradeScenario(){
   if(!S.tags["interv"]) crits.push("Did not perform the key intervention: " + S.sc.keyIntervention.label);
   if(S.dangerousHit.length) crits.push("Performed a dangerous or inappropriate intervention");
   if(!S.tags["ra1"]) crits.push("Did not reassess the patient");
+  S.dangerousHit.forEach(d=>crits.push(d));
   S.result = {rows:rows, total:total, missed:missed, crits:crits, date:Date.now()};
   store.scenLog.unshift({d:Date.now(), id:S.sc.id, title:S.sc.title, score:total, crits:crits.length});
   if(store.scenLog.length > 60) store.scenLog.length = 60;
   saveStore();
   render();
+  window.scrollTo(0,0);
 }
 
 /* ----- quiz engine ----- */
@@ -943,55 +1142,56 @@ function render(){
   if(view==="scen" && S && !S.finished) renderScenLog();
 }
 
+const micIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-3 0h6"/></svg>';
+const speakerIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Zm4 4c2 2 2 4 0 6m3-9c4 3 4 9 0 12"/></svg>';
 function renderScenHome(){
-  const cats = [];
-  CONTENT.scenarios.forEach(function(s){ if(cats.indexOf(s.cat)===-1) cats.push(s.cat); });
-  return '<div class="card"><h2>Scenario Practice</h2>'
-  + '<p class="muted">You get the dispatch first. Type what you do - "check airway", "blood pressure", "OPQRST", "give oxygen" - and findings appear only when you ask. No hints. When you are done, tap <b>Finish &amp; grade</b> for a 42-point NREMT-style score with critical criteria.</p>'
-  + '<button class="btn block" onclick="startScenario()">Random scenario</button>'
-  + '<h3>Or pick a category</h3><div class="scenario-pick">'
-  + cats.map(function(c){ const id=CONTENT.scenarios.find(function(s){return s.cat===c;}).id; return '<button class="chip" onclick="startScenario(\''+id+'\')">'+esc(c)+'</button>'; }).join("")
-  + '</div></div>'
-  + '<div class="card"><h3>How grading works</h3><p class="muted">Modeled on the NREMT Patient Assessment/Management - Medical sheet: Scene Size-Up (6), Primary Survey (7), History (8), Secondary Assessment (8), Impression &amp; Interventions (8), Reassessment (4), Report (1) = 42 points. Miss a critical criterion - PPE, scene safety, ABCs, the key intervention, reassessment - or do something dangerous, and the station is a fail no matter the score. Always confirm against the official current sheet and your local protocol.</p></div>';
+  const cats=[...new Set(CONTENT.scenarios.map(s=>s.cat))];
+  return '<div class="card field-card"><div class="field-head"><span class="field-label">Practice bay</span><span class="case-no">'+CONTENT.scenarios.length+' case types</span></div>'
+  + '<h2 class="hero-main">Talk through a call</h2><p class="hero-info">Hear dispatch. Say what you do or ask. The scene and patient respond, and you get a debrief when you finish. Patient details change on repeat runs.</p>'
+  + '<button class="btn block" onclick="openVoiceCase()">'+micIcon+'Start a voice call</button>'
+  + '<button class="btn secondary block" onclick="voice.enabled=false;startScenario()">Start in text</button>'
+  + '<h3>Pick a topic</h3><div class="scenario-pick">'
+  + cats.map((c,i)=>'<button class="chip" onclick="groupScenario('+i+')">'+esc(c)+'</button>').join('')+'</div></div>'
+  + '<div class="card"><h3>How practice works</h3><p class="muted">Say one action or question at a time. The simulator uses written case responses, not a live AI or web search. It supports common EMS phrases but won’t understand everything. The 42-point debrief is a practice estimate, not an official grade.</p>'
+  + '<p class="muted">For iPhone, open in Safari. If Talk is unavailable, use the iPhone keyboard microphone or type. Browser speech recognition may use your browser’s speech service. This site does not store recordings or transcripts.</p></div>';
 }
-
 function renderScenario(){
-  if(S.finished && S.result) return renderResult();
-  return '<div class="card">'
-  + '<div class="muted">'+esc(S.sc.cat)+' scenario</div>'
-  + '<h2>'+esc(S.sc.title)+'</h2>'
-  + '<p><b>'+esc(S.sc.dispatch)+'</b></p>'
-  + '<div id="scenLog"></div>'
-  + '<form onsubmit="return scenInput(event)">'
-  + '<textarea id="scenIn" rows="2" placeholder="Type what you do or ask... (e.g. \'scene safe?\', \'check airway\', \'vitals\', \'SAMPLE history\', \'give oxygen\')" autocomplete="off"></textarea>'
-  + '<button class="btn" type="submit">Do it</button>'
-  + '<button class="btn danger" type="button" onclick="if(confirm(\'End this scenario and see your grade?\')) gradeScenario()">Finish &amp; grade</button>'
-  + '<button class="btn secondary" type="button" onclick="if(confirm(\'Abandon this scenario? It will not be graded.\')){S=null;render();}">Quit</button>'
-  + '</form></div>';
+  if(S.finished && S.result)return renderResult();
+  return '<div class="card field-card"><div class="field-head"><span class="field-label">Call in progress</span><span class="case-no">TRAINING CALL '+S.sc.runNumber+'</span></div>'
+  + '<div class="dispatch-card"><strong>Dispatch</strong><p>'+esc(S.sc.dispatch.replace(/^Dispatch:\s*/,''))+'</p></div>'
+  + '<div id="scenLog" role="log" aria-label="Scenario replies"></div>'
+  + '<div class="voice-grid"><button class="btn" type="button" onclick="talkTurn()">'+micIcon+'<span id="voiceMic">Talk</span></button>'
+  + '<button class="btn secondary" type="button" onclick="replayVoice()">'+speakerIcon+'<span id="voiceHear">Play reply</span></button></div>'
+  + '<p id="voiceStatus" class="muted voice-status" role="status"></p>'
+  + '<form class="scen-form" onsubmit="return scenInput(event)">'
+  + '<label for="scenIn">Or type your action</label><textarea id="scenIn" rows="2" maxlength="1200" placeholder="What do you do or ask?" autocomplete="off"></textarea>'
+  + '<div class="scen-actions"><button class="btn secondary" type="submit">Send</button>'
+  + '<button class="btn secondary" type="button" onclick="if(confirm(\'End this call and show the debrief?\')) gradeScenario()">Finish &amp; grade</button>'
+  + '<button class="btn secondary" type="button" onclick="if(confirm(\'Quit without grading?\')){stopVoice();S=null;render();}">Quit</button></div>'
+  + '</form><details><summary>Microphone help</summary><div class="inner">On iPhone, open in Safari and allow the microphone. If speech does not work, try the microphone on the iPhone keyboard, then tap Send. Tap Play reply to hear the latest response.</div></details></div>';
 }
-
-function renderScenLog(){
-  const el = document.getElementById("scenLog");
-  if(!el) return;
-  el.innerHTML = S.log.map(function(e){
-    return '<div class="log-entry"><div class="you">You: '+esc(e.you)+'</div>'
-      + e.found.map(function(f){ return '<div>'+esc(f)+'</div>'; }).join("") + '</div>';
-  }).join("");
-  const inp = document.getElementById("scenIn");
-  if(inp) inp.focus();
+function renderScenLog(turn){
+  const el=document.getElementById('scenLog');if(!el)return;
+  const entries=turn?S.log.slice(-1):S.log;
+  const markup=entries.map(e=>'<div class="log-entry"><div class="you">You: '+esc(e.you)+'</div>'+e.found.map(f=>'<div>'+esc(f)+'</div>').join('')+'</div>').join('');
+  if(turn)el.insertAdjacentHTML('beforeend',markup);else el.innerHTML=markup;
+  el.scrollTop=el.scrollHeight;if(!turn)voiceUI();
 }
 
 function renderResult(){
   const r = S.result;
   const failed = r.crits.length > 0;
   return '<div class="card">'
-  + '<h2>Grade: '+esc(S.sc.title)+'</h2>'
+  + '<div class="field-head"><span class="field-label">Practice debrief</span><span class="case-no">CALL '+S.sc.runNumber+'</span></div><h2>'+esc(S.sc.title)+'</h2>'
   + '<div class="score-big '+(failed?"bad":"good")+'">'+r.total+' / 42</div>'
   + (failed ? '<div class="crit"><b>STATION FAILED - critical criteria:</b><ul class="missed-list">'+r.crits.map(function(c){return '<li>'+esc(c)+'</li>';}).join("")+'</ul></div>'
-            : '<div class="pass"><b>No critical criteria failed.</b> In the real exam the points decide it from here.</div>')
+            : '<div class="pass"><b>No critical criteria failed.</b> This is a practice score, not an official exam result.</div>')
   + '<h3>Points by section</h3>'
   + '<table class="grade">'+r.rows.map(function(x){ return '<tr><td>'+x.name+'</td><td class="'+(x.got===x.max?"good":"warn")+'">'+x.got+' / '+x.max+'</td></tr>'; }).join("")+'</table>'
   + (r.missed.length ? '<h3>Missed items</h3><ul class="missed-list">'+r.missed.map(function(m){return '<li>'+esc(m)+'</li>';}).join("")+'</ul>' : '<p class="good">No missed items - clean run.</p>')
+  + '<div class="explain"><b>Review the source</b><p>'+(S.sc.sourceNote?esc(S.sc.sourceNote)+'<br>':'')
+  + 'National Association of State EMS Officials: '+esc(STATION_SECTIONS[S.sc.id]||S.sc.sourceTopic||'Relevant clinical guideline')+'. These are model guidelines. Follow your course and local medical direction.</p>'
+  + '<a href="https://nasemso.org/wp-content/uploads/National-Model-EMS-Clinical-Guidelines_2022.pdf" target="_blank" rel="noopener noreferrer">Open the national model EMS guidelines (PDF)</a></div>'
   + '<div style="margin-top:10px"><button class="btn" onclick="startScenario()">Another random scenario</button>'
   + '<button class="btn secondary" onclick="startScenario(\''+S.sc.id+'\')">Retry this one</button>'
   + '<button class="btn secondary" onclick="S=null;go(\'dash\')">See my progress</button></div>'
