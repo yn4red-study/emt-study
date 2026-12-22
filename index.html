@@ -784,7 +784,7 @@ document.getElementById("themeBtn").addEventListener("click", function(){
 });
 
 const VIEWS = [
-  ["scen","Scenarios"],["chap","Chapters"],["notes","Notes"],["quiz","Quiz"],["flash","Flashcards"],["skills","Skill Sheets"],["dash","Progress"],["ref","Reference"]
+  ["scen","Scenarios"],["chap","Chapters"],["med","42-point station"],["notes","Notes"],["quiz","Quiz"],["flash","Flashcards"],["skills","Skill Sheets"],["dash","Progress"],["ref","Reference"]
 ];
 let view = "scen";
 function renderNav(){
@@ -1143,6 +1143,7 @@ function submitScenarioTurn(raw,source){
   for(const d of dangers)if(!S.dangerousHit.includes(d))S.dangerousHit.push(d);
   if(dangers.length)out.push('That intervention did not go ahead. Review it in the debrief.');
   if(!out.length)out.push(old?'No change to those findings.':impression.test(low)?'Field impression noted.':'I didn’t recognize that action. Try saying it another way.');
+  if(S.med)observeMedical(text,S);
   const unique=[...new Set(out)];
   S.log.push({you:text,found:unique,source});renderScenLog(true);
   if(voice.enabled)say(unique.join(' '),'patient');
@@ -1161,6 +1162,7 @@ const SECTIONS = [
 function gradeScenario(){
   if(!S || S.finished) return;
   if(S.chapter){gradeChapterCall();return;}
+  if(S.med){stopVoice();S.finished=true;S.result={medical:true};render();window.scrollTo(0,0);return;}
   stopVoice();
   S.finished = true;
   const rows = []; let total = 0; const missed = [];
@@ -1355,11 +1357,110 @@ function renderChapterResult(){
   +'<button class="btn" onclick="startChapterCall('+unit.number+',undefined,'+S.caseIndex+','+S.recordedDemo+')">Retry this call</button><button class="btn secondary" onclick="goChapterNotes('+unit.number+')">Open chapter notes</button><button class="btn secondary" onclick="go(\'chap\');goChapter('+unit.number+')">More in this chapter</button></div>';
 }
 
+/* Medical psychomotor practice only. Point values from the learner's supplied
+   Patient Assessment/Management – Medical sheet (form e202/10-16). */
+const MED_CASE_CHAPTER={asthma:16,chestpain:17,stroke:18,hypoglycemia:20,anaphylaxis:21,gibleed:19,overdose:22};
+const MED_SHEET=[
+ ['PPE and scene size-up',[
+  ['ppe','Takes or verbalizes appropriate PPE',1,/\bppe\b|\bbsi\b|glove|standard precautions/],['safe','Determines scene safety',1,/scene (is )?safe|scene safety|hazard|scene size.?up/],['nature','Determines the mechanism or nature of the call',1,/nature of (the )?illness|mechanism|\bnoi\b|\bmoi\b/],['patients','Determines the number of patients',1,/how many patient|number of patient|one patient|other patient|patient count/],['help','Requests appropriate additional help if necessary',1,/\bals\b|backup|resources|additional.*(help|unit)|second unit|paramedic/],['spine','Considers spine stabilization',1,/c.?spine|spinal|neck stabilization|stabiliz.*(head|neck|spine)/]
+ ]],
+ ['Primary survey and resuscitation',[
+  ['imp','Verbalizes a general impression',1,/general impression|first impression|looks (sick|ill|unstable|unwell)|appearance/],['avpu','Checks responsiveness or AVPU',1,/\bavpu\b|responsiv|alert|conscious|orientation|mental status/],['cc','Determines chief complaint or immediate life threats',1,/chief complaint|what.{0,4}wrong|chief concern|why did you call|life threat/],['ab','Assesses airway and breathing',1,null],['vent','Assures adequate ventilation',1,null],['oxy','Addresses appropriate oxygen therapy',1,null],['blood','Assesses or controls major bleeding',1,/bleed|hemorrhage|direct pressure|tourniquet/],['pulse','Checks pulse',1,/pulse|heart rate|carotid|radial/],['skin','Assesses skin color, temperature or condition',1,/skin|diaphoretic|clammy|capillary refill/],['priority','Identifies priority and makes a transport/treatment decision',1,/transport|load and go|high priority|low priority|immediate transport/]
+ ]],
+ ['History of the present illness',[
+  ['onset','Onset',1,/onset|when.{0,15}start|how did it begin/],['prov','Provocation or palliation',1,/provocation|palliation|provok|what makes|better or worse|worse with/],['quality','Quality',1,/quality|what does it feel|describe (the |your )?(pain|discomfort)|sharp or dull/],['rad','Region or radiation',1,/radiat|does (it|the pain) (go|spread)|show me where|region/],['severity','Severity',1,/severity|pain scale|out of ten|out of 10|one to ten|zero to ten/],['time','Time or course',1,/how long|constant or|does .*come and go|timing|duration|changed over/],['assoc','Clarifying questions on associated symptoms',2,/other symptom|anything else|associated (sign|symptom)|nausea|vomit|dizzy|lightheaded|shortness of breath|sweating/]
+ ]],
+ ['Past medical history',[
+  ['allergy','Allergies',1,/allerg/],['meds','Medications',1,/medication|medicine|prescription|what (do|did) you take/],['past','Past pertinent medical history',1,/past medical|medical history|conditions|medical problems|history of/],['last','Last oral intake',1,/last (oral|meal|ate|intake)|last (eat|drink)|when did you (eat|drink)/],['events','Events before the illness',1,/events (leading|before)|what were you doing|what happened before|before it started/]
+ ]],
+ ['Secondary assessment',[
+  ['secondary','Assesses the affected body part or system',5,/focused (assessment|exam)|palpat|auscultat|head to toe|examine.*(chest|abdomen|limb)|stroke (scale|screen)|dcap|assess (affected|the affected)/]
+ ]],
+ ['Vital signs',[
+  ['bp','Blood pressure',1,/blood pressure|\bbp\b/],['vp','Pulse as a vital sign',1,/heart rate|pulse rate|count.*pulse|measure.*pulse/],['rr','Respiratory rate',1,/respiratory rate|breathing rate|breaths per minute|count.*(breaths|respirations)/],['rq','Respiratory quality',1,/respiratory quality|breathing quality|depth|effort|work of breathing|labored|adequate (breathing|ventilation)/]
+ ]],
+ ['Field impression and treatment',[
+  ['condition','States field impression',1,null],['care','Verbalizes appropriate intervention or treatment',1,null]
+ ]],
+ ['Reassessment and report',[
+  ['repeat','States how and when to reassess',1,null],['report','Provides accurate verbal report to the arriving unit',1,null]
+ ]]
+];
+let selectedMed='asthma';
+function beginMedical(id,withVoice){
+ if(!Object.hasOwn(MED_CASE_CHAPTER,id))return;
+ voice.enabled=withVoice;
+ startScenario(id);
+ S.med={id,started:Date.now(),evidence:Object.create(null),approachFirst:false,secondaryFirst:false,air:false,breath:false,repMethod:false,repTiming:false,transportAt:null,ventAssessed:false,oxygenAssessed:false};
+ render();
+}
+function observeMedical(text,state){
+ if(!state.med)return;
+ const a=state.med,l=text.toLowerCase().replace(/\bb s i\b/g,'bsi').replace(/\ba v p u\b/g,'avpu').replace(/\ba b c(s)?\b/g,'abcs');
+ const mark=k=>{if(!Object.hasOwn(a.evidence,k))a.evidence[k]=text;};
+ const approach=l.search(/arriv|approach|enter|step inside|go in/),safe=l.search(/scene (is )?safe|scene safety|hazard|size.?up/);
+ if(approach>=0&&!a.evidence.safe&&(safe<0||approach<safe))a.approachFirst=true;
+ if(/\babcs?\b/.test(l)){a.air=true;a.breath=true;}
+ if(/airway/.test(l))a.air=true;
+ if(/breath|respirat|lung sounds/.test(l))a.breath=true;
+ if(a.air&&a.breath)mark('ab');
+ if(/adequate (ventilation|breathing)|breath.*(adequate|depth)|chest rise|bag.mask|\bbvm\b|assist(ed)? (breath|ventilat)/.test(l)){a.ventAssessed=true;if(a.id!=='overdose'||state.tags.interv)mark('vent');}
+ if(/oxygen|\bo2\b|nasal cannula|non.rebreather/.test(l)){
+  a.oxygenAssessed=true;
+  const hold=/hold|withhold|not indicated|don.t (start|apply|give)|do not (start|apply|give)|monitor (oxygen|saturation)/.test(l);
+  const administer=/\b(give|apply|start|administer|provide|place).{0,18}(oxygen\b(?!\s+saturation)|\bo2\b|nasal cannula|non.rebreather)/.test(l);
+  const noRoutineOxy=['chestpain','stroke','hypoglycemia'].includes(a.id);
+  if((noRoutineOxy&&hold)||(!noRoutineOxy&&!hold&&(state.tags.o2||administer))||(a.id==='overdose'&&state.tags.interv))mark('oxy');
+ }
+ if(state.tags.fimp)mark('condition');if(state.tags.interv)mark('care');
+ if(/reassess|repeat (the )?(primary|vital)|recheck.*(breathing|pulse|vitals)/.test(l)){if(/primary|\babcs?\b|vital|breathing|circulation|response|intervention/.test(l))a.repMethod=true;if(/after|every|en route|interval|minute|changes/.test(l))a.repTiming=true;}
+ if(a.repMethod&&a.repTiming)mark('repeat');
+ const report=/(hand ?off|patient report|report to|receiving (hospital|team)|radio report)/.test(l);
+ if(report&&l.trim().split(/\s+/).length>=22&&/(vital|blood pressure|pulse|respiratory|saturation|\d{2,3}\s*over\s*\d{2,3})/.test(l)&&/treat|gave|administ|no (intervention|medication)|support|responded|improv/.test(l))mark('report');
+ const abcBefore=a.evidence.ab&&a.evidence.blood&&a.evidence.pulse;
+ for(const [,rows] of MED_SHEET)for(const [k,, ,rx] of rows){
+  if(!rx||!rx.test(l))continue;
+  if(k==='secondary'&&!abcBefore)a.secondaryFirst=true;
+  if(k==='priority'&&!a.transportAt&&!report)a.transportAt=Date.now();
+  mark(k);
+ }
+}
+function medicalScore(state){
+ const a=state.med;
+ const totals=MED_SHEET.map(([name,items])=>({name,items:items.map(([key,label,max])=>({key,label,max,got:a.evidence[key]?max:0,evidence:a.evidence[key]||''}))}));
+ return {total:totals.flatMap(x=>x.items).reduce((x,y)=>x+y.got,0),possible:totals.flatMap(x=>x.items).reduce((x,y)=>x+y.max,0),totals};
+}
+function medicalFlags(state){
+  const a=state.med,e=a.evidence,red=[];
+  if(!a.transportAt || a.transportAt-a.started>15*60*1000)red.push('Transport not initiated or requested within 15 minutes.');
+  if(!e.ppe)red.push('No appropriate PPE was verbalized in a recognized turn.');
+  if(!e.safe||a.approachFirst)red.push('Scene safety was not established before approach in the recorded turns.');
+  if(!e.oxy)red.push('Appropriate oxygen therapy was not recognized.');
+  if(!e.ab||!e.vent)red.push('Airway, breathing or adequate ventilation was not recognized.');
+  if(!e.blood||!e.pulse||!e.care)red.push('Recognition or management of a major life threat may be incomplete.');
+  if(!e.priority)red.push('Immediate transport versus further on-site care was not distinguished.');
+  if(a.secondaryFirst)red.push('A secondary assessment was requested before the recognized ABC and bleeding checks.');
+  if(state.dangerousHit.length)red.push('An intervention marked potentially dangerous or inappropriate was recognized.');
+  if(!e.report)red.push('No sufficiently detailed report was recognized.');
+  return red;
+}
+function renderMedicalHome(){
+ return '<div class="card field-card"><div class="field-head"><span class="field-label">Full medical skills station</span><span class="case-no">42 POINTS</span></div><h2 class="hero-main">Medical assessment station</h2><p class="hero-info">Run a full medical call and get a practice breakdown using the 42-point sheet you sent. Call for transport within 15 minutes, speak each assessment detail, and give the full report. These are separate fictional practice calls, with links to related chapter notes in the debrief. Scores and critical flags are based on phrases the simulator recognizes. They do not replace a skills examiner.</p><label for="medChoice">Practice call</label><select class="study-select" id="medChoice" onchange="selectedMed=this.value">'+Object.entries(MED_CASE_CHAPTER).map(([k,n],i)=>'<option value="'+k+'" '+(k===selectedMed?'selected':'')+'>Call '+(i+1)+' · '+esc(CONTENT.scenarios.find(c=>c.id===k).cat)+'</option>').join('')+'</select><button class="btn" onclick="beginMedical(selectedMed,true)">Voice station</button><button class="btn secondary" onclick="beginMedical(selectedMed,false)">Text station</button></div>';
+}
+function renderMedicalResult(){
+ const score=medicalScore(S),flags=medicalFlags(S),chapter=MED_CASE_CHAPTER[S.med.id];
+ return '<div class="card field-card"><div class="field-head"><span class="field-label">Medical station debrief</span><span class="case-no">PRACTICE ESTIMATE</span></div><h2>'+esc(S.sc.title)+'</h2><div class="score-big">'+score.total+' / '+score.possible+'</div><p class="muted">Points follow the medical assessment sheet you sent (e202/10-16). Results are based on verbalized actions the simulator recognized. A human examiner must judge clinical technique, demeanor, clinical competence and any disputed items.</p>'
+ +'<div class="'+(flags.length?'crit':'pass')+'"><b>'+ (flags.length?'Critical criteria to review':'No automatic flags detected')+'</b>'+(flags.length?'<ul class="missed-list">'+flags.map(f=>'<li>'+esc(f)+'</li>').join('')+'</ul>':'')+'</div>'
+ +score.totals.map(s=>'<details><summary>'+esc(s.name)+' · '+s.items.reduce((a,b)=>a+b.got,0)+' / '+s.items.reduce((a,b)=>a+b.max,0)+'</summary><div class="inner"><ul class="chapter-facts">'+s.items.map(r=>'<li><b>'+r.got+' / '+r.max+'</b> '+esc(r.label)+(r.evidence?'<br><small>Recognized: '+esc(r.evidence)+'</small>':'')+'</li>').join('')+'</ul></div></details>').join('')
+ +'<button class="btn" onclick="beginMedical(\''+S.med.id+'\',voice.enabled)">Retry this call</button><button class="btn secondary" onclick="goChapterNotes('+chapter+')">Review chapter '+chapter+'</button><button class="btn secondary" onclick="go(\'med\')">Choose another station</button></div>';
+}
+
 /* ----- renderers ----- */
 function render(){
   const app = document.getElementById("app");
   if(view==="scen") app.innerHTML = S ? renderScenario() : renderScenHome();
   else if(view==="chap") app.innerHTML=renderChapterHome();
+  else if(view==="med") app.innerHTML=renderMedicalHome();
   else if(view==="notes") app.innerHTML=renderNotes();
   else if(view==="quiz") app.innerHTML = Q ? renderQuiz() : renderQuizHome();
   else if(view==="flash") app.innerHTML = renderFlash();
@@ -1380,6 +1481,7 @@ function renderScenHome(){
   + '<button class="btn secondary block" onclick="voice.enabled=false;startScenario()">Start in text</button>'
   + voiceSettings()
   + '<div class="packet-cta"><b>Practice from my PDFs</b><p class="small-intro">Open the book cases, topic drills and notes from your PDFs.</p><button class="btn secondary" onclick="go(\'chap\')">Browse chapter practice</button></div>'
+  + '<div class="packet-cta"><b>42-point medical assessment</b><p class="small-intro">Practice a full medical call and see a skills-sheet breakdown.</p><a href="#medical">Open medical assessment station</a></div>'
   + '<h3>Original practice topics</h3><div class="scenario-pick">'
   + cats.map((c,i)=>'<button class="chip" onclick="groupScenario('+i+')">'+esc(c)+'</button>').join('')+'</div></div>'
   + '<div class="card"><h3>How practice works</h3><p class="muted">Say one action or question at a time. The simulator uses written case responses, not a live AI or web search. It supports common EMS phrases but won’t understand everything. The 42-point debrief is a practice estimate, not an official grade.</p>'
@@ -1410,6 +1512,7 @@ function renderScenLog(turn){
 
 function renderResult(){
   if(S.chapter)return renderChapterResult();
+  if(S.med)return renderMedicalResult();
   const r = S.result;
   const failed = r.crits.length > 0;
   return '<div class="card">'
@@ -1586,7 +1689,7 @@ function renderRef(){
 }
 
 applyTheme();
-function fromStudyLink(){if(location.hash==="#chapters")go("chap");else if(location.hash==="#notes")go("notes");}
+function fromStudyLink(){if(location.hash==="#chapters")go("chap");else if(location.hash==="#notes")go("notes");else if(location.hash==="#medical")go("med");}
 window.addEventListener("hashchange",fromStudyLink);
 renderNav();
 render();
